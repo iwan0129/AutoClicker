@@ -54,9 +54,16 @@ namespace Auto_Clicker.Tools
 
         private void Logger()
         {
-            Short keyConverter = new Short();
+            static bool IsPressedOrHeld(Short keyConverter, out KeyState keyState)
+            {
+                return (keyState = keyConverter.B0 == 1 
+                    ? KeyState.Pressed 
+                    : keyConverter.B1 == 0x80 
+                    ? KeyState.Held 
+                    : KeyState.None) != KeyState.None;
+            }
 
-            KeyState keyState;
+            Short keyConverter = new Short();
 
             while (Running)
             {
@@ -64,9 +71,7 @@ namespace Auto_Clicker.Tools
                 {
                     keyConverter.Value = NativeMethods.GetAsyncKeyState(key);
 
-                    keyState = keyConverter.B0 == 1 ? KeyState.Pressed : keyConverter.B1 == 0x80 ? KeyState.Held : KeyState.None;
-
-                    if (keyState != KeyState.None)
+                    if (IsPressedOrHeld(keyConverter, out KeyState keyState))
                     {
                         OnKeyPressEvent?.BeginInvoke(this, key, keyState, null, null);
                     }
