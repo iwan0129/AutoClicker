@@ -24,7 +24,13 @@ namespace Auto_Clicker.Data
     [DebuggerDisplay("Name: {Name} | Id: {Id} | Priority: {Priority} | Action: {Action}")]
     internal struct ProcessStruct
     {
-        #region Public Constructors
+        public ProcessAction Action { get; private set; }
+
+        public uint Id { get; private set; }
+
+        public string Name { get; private set; }
+
+        public ProcessPriority Priority { get; private set; }
 
         public ProcessStruct(PROCESSENTRY32 pEntry, IntPtr pHandle, ProcessAction action = ProcessAction.None)
         {
@@ -32,23 +38,10 @@ namespace Auto_Clicker.Data
 
             Priority = (ProcessPriority)NativeMethods.GetPriorityClass(pHandle);
 
-            Id = (int)pEntry.th32ProcessID;
+            Id = pEntry.th32ProcessID;
 
             Action = action;
         }
-
-        #endregion Public Constructors
-
-        #region Public Properties
-
-        public ProcessAction Action { get; private set; }
-        public int Id { get; private set; }
-        public string Name { get; private set; }
-        public ProcessPriority Priority { get; private set; }
-
-        #endregion Public Properties
-
-        #region Public Methods
 
         public static bool operator !=(ProcessStruct proc, ProcessStruct _proc)
         {
@@ -74,7 +67,7 @@ namespace Auto_Clicker.Data
         {
             try
             {
-                IntPtr pHandle = NativeMethods.OpenProcess(PROCESS.ALL_ACCESS, false, (uint)Id);
+                IntPtr pHandle = NativeMethods.OpenProcess(PROCESS.ALL_ACCESS, false, Id);
 
                 if (pHandle != IntPtr.Zero)
                 {
@@ -92,7 +85,7 @@ namespace Auto_Clicker.Data
         {
             IntPtr pHandle;
 
-            if ((pHandle = NativeMethods.OpenProcess(PROCESS.ALL_ACCESS, false, (uint)Id)) != IntPtr.Zero)
+            if ((pHandle = NativeMethods.OpenProcess(PROCESS.ALL_ACCESS, false, Id)) != IntPtr.Zero)
             {
                 NativeMethods.SetPriorityClass(pHandle, PROCESSPRIORITY.BACKGROUND_END);
 
@@ -108,7 +101,5 @@ namespace Auto_Clicker.Data
         {
             return $"Name:{Name},Id:{Id},Action:{(int)Action},Priority:{(int)Priority}";
         }
-
-        #endregion Public Methods
     }
 }

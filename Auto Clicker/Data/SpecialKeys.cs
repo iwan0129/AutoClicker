@@ -1,6 +1,4 @@
-﻿using Converters;
-
-namespace Auto_Clicker.Data
+﻿namespace Auto_Clicker.Data
 {
     internal struct SpecialKeys
     {
@@ -18,28 +16,74 @@ namespace Auto_Clicker.Data
         public const int VK_SHIFT = 0x10;
         public const int VK_SPACE = 0x20;
         public const int VK_TAB = 0x09;
+        public const int VK_LMB = 0x01;
+        public const int VK_RMB = 0x02;
+        public const int VK_MMB = 0x04;
 
-        public static int GetActiveSpecialKey()
+        public static bool IsSpecialKey(int vKey, out string formattedKey)
         {
-            static bool KeyIsHeld(int key)
+            switch (vKey)
             {
-                return new Short(NativeMethods.GetAsyncKeyState(key)).B1 == 0x80;
-            }
+                case VK_RETURN:
 
-            if (KeyIsHeld(VK_SHIFT))
-            {
-                return VK_SHIFT;
-            }
-            else if (KeyIsHeld(VK_CONTROL))
-            {
-                return VK_CONTROL;
-            }
-            else if (KeyIsHeld(VK_MENU))
-            {
-                return VK_MENU;
-            }
+                    formattedKey = "{ENTER}";
 
-            return 0;
+                    return true;
+
+                case VK_SHIFT:
+
+                    formattedKey = "{SHIFT}";
+
+                    return true;
+
+                case VK_TAB:
+
+                    formattedKey = "{TAB}";
+
+                    return true;
+
+                case VK_BACK:
+
+                    formattedKey = "{BACKSPACE}";
+
+                    return true;
+
+                case VK_MENU:
+
+                    formattedKey = "{ALT}";
+
+                    return true;
+
+                case VK_SPACE:
+
+                    formattedKey = "{SPACE}";
+
+                    return true;
+
+                case VK_LMB:
+
+                    formattedKey = "{LEFT MOUSE}";
+
+                    return true;
+
+                case VK_MMB:
+
+                    formattedKey = "{MIDDLE MOUSE}";
+
+                    return true;
+
+                case VK_RMB:
+
+                    formattedKey = "{RIGHT MOUSE}";
+
+                    return true;
+
+                default:
+
+                    formattedKey = null;
+
+                    return false;
+            }
         }
     }
 }

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace Auto_Clicker
 {
@@ -13,21 +14,17 @@ namespace Auto_Clicker
     /// </summary>
     public partial class MainWindow : Window
     {
-        #region Private Fields
-
-        private List<InputData> Inputs = new List<InputData>();
-        private KeyLogger KeyLogger = new KeyLogger();
-        private List<ProcessStruct> ProcessList = new List<ProcessStruct>();
         private ProcessManager ProcessManager = new ProcessManager();
+        private KeyLogger KeyLogger = new KeyLogger();
+        private List<InputData> Inputs = new List<InputData>();
+        private List<ProcessStruct> ProcessList = new List<ProcessStruct>();
+
         private bool Recording;
-
         private bool Running = true;
-
         private bool Sending;
 
-        #endregion Private Fields
-
-        #region Public Constructors
+        private ProcessStruct SelectedProcess { get; set; }
+        
 
         public MainWindow()
         {
@@ -54,10 +51,6 @@ namespace Auto_Clicker
             ProcessBox.ItemsSource = ProcessList;
         }
 
-        #endregion Public Constructors
-
-        #region Private Methods
-
         private void ClearKeysButton_Click(object sender, RoutedEventArgs e)
         {
             if (Inputs.Count > 0)
@@ -72,7 +65,9 @@ namespace Auto_Clicker
         {
             while (Running)
             {
-                if (Sending)
+                NativeMethods.GetWindowThreadProcessId(NativeMethods.GetForegroundWindow(), out uint pID);
+
+                if (Sending && pID == SelectedProcess.Id)
                 {
                     foreach (InputData input in Inputs.ToArray())
                     {
@@ -92,60 +87,12 @@ namespace Auto_Clicker
         }
 
         private void KeyLogger_OnKeyPressEvent(object sender, int vKey, KeyState keyState)
-        {
-            static bool IsSpecialKey(int vKey, out string formattedKey)
-            {
-                switch (vKey)
-                {
-                    case SpecialKeys.VK_RETURN:
-
-                        formattedKey = "{ENTER}";
-
-                        return true;
-
-                    case SpecialKeys.VK_SHIFT:
-
-                        formattedKey = "{SHIFT}";
-
-                        return true;
-
-                    case SpecialKeys.VK_TAB:
-
-                        formattedKey = "{TAB}";
-
-                        return true;
-
-                    case SpecialKeys.VK_BACK:
-
-                        formattedKey = "{BACKSPACE}";
-
-                        return true;
-
-                    case SpecialKeys.VK_MENU:
-
-                        formattedKey = "{ALT}";
-
-                        return true;
-
-                    case SpecialKeys.VK_SPACE:
-
-                        formattedKey = "{SPACE}";
-
-                        return true;
-
-                    default:
-
-                        formattedKey = null;
-
-                        return false;
-                }
-            }
-
+        {           
             if (keyState == KeyState.Pressed && Recording && vKey != 160)
             {
                 object key;
 
-                if (IsSpecialKey(vKey, out string specialKey))
+                if (SpecialKeys.IsSpecialKey(vKey, out string specialKey))
                 {
                     key = specialKey;
                 }
@@ -160,22 +107,23 @@ namespace Auto_Clicker
             }
         }
 
-        private void ProcessBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        private void ProcessBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            SelectedProcess = (ProcessStruct)ProcessBox.SelectedItem;
         }
 
         private void ProcessManager_OnUpdatedProcs(ICollection<ProcessStruct> procs)
         {
-            IEnumerator<ProcessStruct> currProcs = ((IEnumerable<ProcessStruct>)ProcessList.Where(_proc => !procs.Contains(_proc)).ToArray()).GetEnumerator();
-
-            IEnumerator<ProcessStruct> newProcs = procs.Where(_proc => !ProcessList.Contains(_proc)).GetEnumerator();
-
-            bool nextProc;
-
-            bool _nextProc;
-
-            try
+            void UpdateList()
             {
+                using IEnumerator<ProcessStruct> currProcs = ((IEnumerable<ProcessStruct>)ProcessList.Where(_proc => !procs.Contains(_proc)).ToArray()).GetEnumerator();
+
+                using IEnumerator<ProcessStruct> newProcs = procs.Where(_proc => !ProcessList.Contains(_proc)).GetEnumerator();
+
+                bool nextProc;
+
+                bool _nextProc;
+
                 do
                 {
                     nextProc = currProcs.MoveNext();
@@ -192,20 +140,25 @@ namespace Auto_Clicker
                         ProcessList.Add(newProcs.Current);
                     }
                 } while (nextProc || _nextProc);
-
-                Dispatcher.BeginInvoke((Action)(() => ProcessBox.Items.Refresh()));
             }
-            finally
-            {
-                currProcs.Dispose();
 
-                newProcs.Dispose();
-            }
+            UpdateList();
+
+            ProcessList.Sort((p1, p2) => string.Compare(p1.Name, p2.Name));
+
+            Dispatcher.Invoke(() => ProcessBox.Items.Refresh());
         }
 
         private void StartRecordButton_Click(object sender, RoutedEventArgs e)
         {
             Recording = !Recording;
+
+            if (!Recording && Inputs[Inputs.Count - 1].Data == SpecialKeys.VK_LMB)
+            {
+                Inputs.RemoveAt(Inputs.Count - 1);
+
+                RecordedKeysBox.Items.Refresh();
+            }
 
             StartRecordButton.Content = Recording ? "Stop Recording" : "Start Recording";
         }
@@ -216,7 +169,5 @@ namespace Auto_Clicker
 
             StartSendingButton.Content = Sending ? "Stop Sending" : "Start Sending";
         }
-
-        #endregion Private Methods
     }
 }

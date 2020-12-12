@@ -11,6 +11,8 @@
     Height="450"
     Background="#FF322F2F"
     Foreground="White"
+    ResizeMode="NoResize"
+    WindowStyle="ToolWindow"
     mc:Ignorable="d">
 
     <Grid>
@@ -23,16 +25,38 @@
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             HorizontalContentAlignment="Center"
-            ItemsSource="{Binding IsAsync=True}" SelectionChanged="ProcessBox_SelectionChanged">
+            FontSize="22"
+            ItemsSource="{Binding IsAsync=True, Mode=OneWay}"
+            SelectionChanged="ProcessBox_SelectionChanged">
+
             <ComboBox.ItemTemplate>
+
                 <DataTemplate>
-                    <StackPanel Orientation="Horizontal">
+
+                    <StackPanel VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" Orientation="Horizontal">
+
                         <TextBlock Text="{Binding Name, IsAsync=True}" />
+
                         <TextBlock Text=" - " />
+
                         <TextBlock Text="{Binding Id, IsAsync=True}" />
+
                     </StackPanel>
+
                 </DataTemplate>
+
             </ComboBox.ItemTemplate>
+
+            <ComboBox.ItemsPanel>
+
+                <ItemsPanelTemplate>
+
+                    <VirtualizingStackPanel />
+
+                </ItemsPanelTemplate>
+
+            </ComboBox.ItemsPanel>
+
         </ComboBox>
 
         <TextBlock
@@ -57,14 +81,24 @@
             Background="{x:Null}"
             FontSize="24"
             Foreground="White"
-            ItemsSource="{Binding IsAsync=True}">
+            ItemsSource="{Binding IsAsync=True, Mode=OneWay}"
+            VirtualizingPanel.IsVirtualizing="True"
+            VirtualizingPanel.VirtualizationMode="Recycling">
+
             <ListBox.ItemTemplate>
+
                 <DataTemplate>
+
                     <Border Height="30">
+
                         <TextBlock Text="{Binding Key, IsAsync=True}" />
+
                     </Border>
+
                 </DataTemplate>
+
             </ListBox.ItemTemplate>
+
         </ListBox>
 
         <Button
@@ -82,7 +116,7 @@
             x:Name="ClearKeysButton"
             Width="209"
             Height="39"
-            Margin="394,171,0,0"
+            Margin="394,164,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             Click="ClearKeysButton_Click"
@@ -93,7 +127,7 @@
             x:Name="StartSendingButton"
             Width="209"
             Height="39"
-            Margin="394,245,0,0"
+            Margin="394,220,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             Click="StartSendingButton_Click"

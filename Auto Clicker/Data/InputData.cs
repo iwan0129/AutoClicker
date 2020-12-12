@@ -4,7 +4,9 @@ namespace Auto_Clicker.Data
 {
     internal class InputData
     {
-        #region Public Constructors
+        public int Data { get; private set; }
+
+        public object Key { get; private set; }
 
         public InputData(object key, int data)
         {
@@ -27,14 +29,5 @@ namespace Auto_Clicker.Data
 
             NativeMethods.SendInput(inputData.Length, inputData, Marshal.SizeOf(typeof(INPUT)));
         }
-
-        #endregion Public Constructors
-
-        #region Public Properties
-
-        public int Data { get; private set; }
-        public object Key { get; private set; }
-
-        #endregion Public Properties
     }
 }

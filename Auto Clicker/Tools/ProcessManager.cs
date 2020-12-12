@@ -11,45 +11,23 @@ namespace Auto_Clicker.Tools
 
     internal class ProcessManager : IDisposable
     {
-        #region Private Fields
-
-        private ICollection<ProcessStruct> CurrentProcs;
+        private List<ProcessStruct> CurrentProcs;
 
         private bool Disposed;
-
-        #endregion Private Fields
-
-        #region Public Constructors
 
         public ProcessManager()
         {
             CurrentProcs = new List<ProcessStruct>();
         }
 
-        #endregion Public Constructors
-
-        #region Private Destructors
-
         ~ProcessManager()
         {
             Dispose(false);
         }
 
-        #endregion Private Destructors
-
-        #region Public Events
-
         public event OnUpdatedProcs OnUpdatedProcs;
 
-        #endregion Public Events
-
-        #region Public Properties
-
         public bool Running { get; private set; }
-
-        #endregion Public Properties
-
-        #region Private Methods
 
         private void TaskMgr()
         {
@@ -91,59 +69,48 @@ namespace Auto_Clicker.Tools
                     return 0;
                 }
 
-                void UpdateList(out bool updated)
+                bool UpdateList()
                 {
-                    updated = false;
+                    bool updated = false;
 
-                    IEnumerator<ProcessStruct> currProcs = ((IEnumerable<ProcessStruct>)CurrentProcs.Where(_proc => !procs.Contains(_proc)).ToArray()).GetEnumerator();
+                    using IEnumerator<ProcessStruct> currProcs = ((IEnumerable<ProcessStruct>)CurrentProcs.Where(_proc => !procs.Contains(_proc)).ToArray()).GetEnumerator();
 
-                    IEnumerator<ProcessStruct> newProcs = procs.Where(_proc => !CurrentProcs.Contains(_proc)).GetEnumerator();
+                    using IEnumerator<ProcessStruct> newProcs = procs.Where(_proc => !CurrentProcs.Contains(_proc)).GetEnumerator();
 
                     bool nextProc;
 
                     bool _nextProc;
 
-                    try
+                    do
                     {
-                        do
+                        nextProc = currProcs.MoveNext();
+
+                        _nextProc = newProcs.MoveNext();
+
+                        if (nextProc)
                         {
-                            nextProc = currProcs.MoveNext();
+                            CurrentProcs.Remove(currProcs.Current);
+                        }
 
-                            _nextProc = newProcs.MoveNext();
+                        if (_nextProc)
+                        {
+                            CurrentProcs.Add(newProcs.Current);
+                        }
 
-                            if (nextProc)
-                            {
-                                CurrentProcs.Remove(currProcs.Current);
-                            }
+                        if (!updated && (nextProc || _nextProc))
+                        {
+                            updated = true;
+                        }
+                    } while (nextProc || _nextProc);
 
-                            if (_nextProc)
-                            {
-                                CurrentProcs.Add(newProcs.Current);
-                            }
-
-                            if (!updated && (nextProc || _nextProc))
-                            {
-                                updated = true;
-                            }
-                        } while (nextProc || _nextProc);
-                    }
-                    finally
-                    {
-                        currProcs.Dispose();
-
-                        newProcs.Dispose();
-                    }
+                    return updated;
                 }
 
                 while (Running)
                 {
-                    int procResult = GetActiveProcs();
-
-                    if (procResult == 1)
+                    if (GetActiveProcs() == 1)
                     {
-                        UpdateList(out bool updated);
-
-                        if (updated)
+                        if (UpdateList())
                         {
                             OnUpdatedProcs?.BeginInvoke(CurrentProcs, null, null);
                         }
@@ -158,10 +125,6 @@ namespace Auto_Clicker.Tools
             {
             }
         }
-
-        #endregion Private Methods
-
-        #region Protected Methods
 
         protected void Dispose(bool Dispose)
         {
@@ -182,10 +145,6 @@ namespace Auto_Clicker.Tools
                 CurrentProcs = null;
             }
         }
-
-        #endregion Protected Methods
-
-        #region Public Methods
 
         public void Dispose()
         {
@@ -219,7 +178,5 @@ namespace Auto_Clicker.Tools
                 CurrentProcs.Clear();
             }
         }
-
-        #endregion Public Methods
     }
 }

@@ -67,7 +67,7 @@ namespace Auto_Clicker.Tools
 
             while (Running)
             {
-                for (int key = 8; key <= 255; key++)
+                for (int key = 0; key <= 255; key++)
                 {
                     keyConverter.Value = NativeMethods.GetAsyncKeyState(key);
 
