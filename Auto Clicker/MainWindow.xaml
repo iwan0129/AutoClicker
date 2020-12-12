@@ -6,7 +6,7 @@
     xmlns:local="clr-namespace:Auto_Clicker"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     x:Name="MainWin"
-    Title="MainWindow"
+    Title="Auto Clicker GUI"
     Width="800"
     Height="450"
     Background="#FF322F2F"
