@@ -111,7 +111,7 @@ namespace Auto_Clicker.Data
                         new INPUT(1)
                     };
 
-                    input[1].Data.Keyboard.Flags = 2;
+                    input[1].Data.Keyboard.Flags = InputFlags.KEYEVENTF_KEYUP;
 
                     input[0].Data.Keyboard.Vk = input[1].Data.Keyboard.Vk = (ushort)Data;
 
