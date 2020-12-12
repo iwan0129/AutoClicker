@@ -35,7 +35,7 @@ namespace Auto_Clicker.Tools
             {
                 List<ProcessStruct> procs = new List<ProcessStruct>();
 
-                int GetActiveProcs()
+                bool GetActiveProcs()
                 {
                     IntPtr hSnapshot = NativeMethods.CreateToolhelp32Snapshot(TH32CS.SNAPPROCESS, 0);
 
@@ -63,10 +63,10 @@ namespace Auto_Clicker.Tools
 
                         NativeMethods.CloseHandle(hSnapshot);
 
-                        return 1;
+                        return true;
                     }
 
-                    return 0;
+                    return false;
                 }
 
                 bool UpdateList()
@@ -108,7 +108,7 @@ namespace Auto_Clicker.Tools
 
                 while (Running)
                 {
-                    if (GetActiveProcs() == 1)
+                    if (GetActiveProcs())
                     {
                         if (UpdateList())
                         {
