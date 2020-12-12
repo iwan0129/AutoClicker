@@ -116,7 +116,7 @@ namespace Auto_Clicker
         {
             void UpdateList()
             {
-                using IEnumerator<ProcessStruct> currProcs = ((IEnumerable<ProcessStruct>)ProcessList.Where(_proc => !procs.Contains(_proc)).ToArray()).GetEnumerator();
+                using IEnumerator<ProcessStruct> currProcs = ProcessList.Where(_proc => !procs.Contains(_proc)).ToList().GetEnumerator();
 
                 using IEnumerator<ProcessStruct> newProcs = procs.Where(_proc => !ProcessList.Contains(_proc)).GetEnumerator();
 
