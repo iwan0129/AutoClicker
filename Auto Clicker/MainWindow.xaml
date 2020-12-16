@@ -138,23 +138,23 @@
             FontSize="24" />
 
         <Menu
-            Width="784"
-            Height="36"
-            HorizontalAlignment="Left"
+            Height="35"
             VerticalAlignment="Top"
             FontSize="24">
 
             <MenuItem Header="Hotkeys">
-                
+
                 <TextBlock Text="Start Key" />
-                
+
                 <TextBox
                     x:Name="StartKeyBox"
                     Width="130"
-                    IsReadOnly="True"
                     HorizontalContentAlignment="Center"
-                    Text="F7" LostFocus="StartKeyBox_LostFocus" GotFocus="StartKeyBox_GotFocus" />
-                
+                    GotFocus="StartKeyBox_GotFocus"
+                    IsReadOnly="True"
+                    LostFocus="StartKeyBox_LostFocus"
+                    Text="F7" />
+
             </MenuItem>
 
         </Menu>
