@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace Auto_Clicker
 {
@@ -14,17 +15,22 @@ namespace Auto_Clicker
     /// </summary>
     public partial class MainWindow : Window
     {
-        private ProcessManager ProcessManager = new ProcessManager();
-        private KeyLogger KeyLogger = new KeyLogger();
-        private List<InputData> Inputs = new List<InputData>();
-        private List<ProcessStruct> ProcessList = new List<ProcessStruct>();
+        private readonly ProcessManager ProcessManager = new ProcessManager();
+        private readonly KeyLogger KeyLogger = new KeyLogger();
+        private readonly List<InputData> Inputs = new List<InputData>();
+        private readonly List<ProcessStruct> ProcessList = new List<ProcessStruct>();
 
-        private bool Recording;
-        private bool Running = true;
-        private bool Sending;
+        private readonly bool Running = true;
 
         private ProcessStruct SelectedProcess { get; set; }
-        
+
+        private bool Recording { get; set; }
+
+        private bool Sending { get; set; }
+
+        private bool CapturingHotkey { get; set; }
+
+        private int StartKey { get; set; }
 
         public MainWindow()
         {
@@ -49,6 +55,8 @@ namespace Auto_Clicker
             ProcessManager.OnUpdatedProcs += ProcessManager_OnUpdatedProcs;
 
             ProcessBox.ItemsSource = ProcessList;
+
+            StartKey = SpecialKeys.VK_F7;
         }
 
         private void ClearKeysButton_Click(object sender, RoutedEventArgs e)
@@ -87,23 +95,53 @@ namespace Auto_Clicker
         }
 
         private void KeyLogger_OnKeyPressEvent(object sender, int vKey, KeyState keyState)
-        {           
-            if (keyState == KeyState.Pressed && Recording && vKey != 160)
+        {
+            if (keyState == KeyState.Pressed)
             {
-                object key;
-
-                if (SpecialKeys.IsSpecialKey(vKey, out string specialKey))
+                if ((Recording || CapturingHotkey) && vKey != 160)
                 {
-                    key = specialKey;
+                    object key;
+
+                    if (!CapturingHotkey)
+                    {
+                        if (SpecialKeys.IsSpecialKey(vKey, out string specialKey))
+                        {
+                            key = specialKey;
+                        }
+                        else
+                        {
+                            key = (char)vKey;
+                        }
+
+                        Inputs.Add(new InputData(key, vKey));
+
+                        Dispatcher.BeginInvoke((Action)(() => RecordedKeysBox.Items.Refresh()));
+                    }
+                    else
+                    {
+                        if (SpecialKeys.IsMouseButton(vKey))
+                        {
+                            return;
+                        }
+                        else if (SpecialKeys.IsSpecialKey(vKey, out string specialKey))
+                        {
+                            key = specialKey;
+                        }
+                        else
+                        {
+                            key = (char)vKey;
+                        }
+
+                        StartKey = vKey;
+
+                        Dispatcher.Invoke(() => StartKeyBox.Text = key.ToString());
+
+                    }
                 }
-                else
+                else if (vKey == StartKey)
                 {
-                    key = (char)vKey;
+                    Dispatcher.Invoke(() => StartSendingButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)));
                 }
-
-                Inputs.Add(new InputData(key, vKey));
-
-                Dispatcher.BeginInvoke((Action)(() => RecordedKeysBox.Items.Refresh()));
             }
         }
 
@@ -168,6 +206,16 @@ namespace Auto_Clicker
             Sending = !Sending;
 
             StartSendingButton.Content = Sending ? "Stop Sending" : "Start Sending";
+        }
+
+        private void StartKeyBox_LostFocus(object sender, RoutedEventArgs e)
+        {
+            CapturingHotkey = false;
+        }
+
+        private void StartKeyBox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            CapturingHotkey = true;
         }
     }
 }

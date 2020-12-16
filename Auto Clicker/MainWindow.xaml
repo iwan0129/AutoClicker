@@ -21,7 +21,7 @@
             x:Name="ProcessBox"
             Width="611"
             Height="37"
-            Margin="68,46,0,0"
+            Margin="68,112,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             HorizontalContentAlignment="Center"
@@ -33,7 +33,10 @@
 
                 <DataTemplate>
 
-                    <StackPanel VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" Orientation="Horizontal">
+                    <StackPanel
+                        Orientation="Horizontal"
+                        VirtualizingPanel.IsVirtualizing="True"
+                        VirtualizingPanel.VirtualizationMode="Recycling">
 
                         <TextBlock Text="{Binding Name, IsAsync=True}" />
 
@@ -62,7 +65,7 @@
         <TextBlock
             Width="120"
             Height="41"
-            Margin="306,0,0,0"
+            Margin="306,66,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             FontSize="32"
@@ -74,7 +77,7 @@
             x:Name="RecordedKeysBox"
             Width="269"
             Height="221"
-            Margin="68,110,0,0"
+            Margin="68,183,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             HorizontalContentAlignment="Center"
@@ -105,7 +108,7 @@
             x:Name="StartRecordButton"
             Width="209"
             Height="39"
-            Margin="394,110,0,0"
+            Margin="394,183,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             Click="StartRecordButton_Click"
@@ -116,7 +119,7 @@
             x:Name="ClearKeysButton"
             Width="209"
             Height="39"
-            Margin="394,164,0,0"
+            Margin="394,237,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             Click="ClearKeysButton_Click"
@@ -127,12 +130,34 @@
             x:Name="StartSendingButton"
             Width="209"
             Height="39"
-            Margin="394,220,0,0"
+            Margin="394,293,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             Click="StartSendingButton_Click"
             Content="Start Sending"
             FontSize="24" />
+
+        <Menu
+            Width="784"
+            Height="36"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            FontSize="24">
+
+            <MenuItem Header="Hotkeys">
+                
+                <TextBlock Text="Start Key" />
+                
+                <TextBox
+                    x:Name="StartKeyBox"
+                    Width="130"
+                    IsReadOnly="True"
+                    HorizontalContentAlignment="Center"
+                    Text="F7" LostFocus="StartKeyBox_LostFocus" GotFocus="StartKeyBox_GotFocus" />
+                
+            </MenuItem>
+
+        </Menu>
 
     </Grid>
 
