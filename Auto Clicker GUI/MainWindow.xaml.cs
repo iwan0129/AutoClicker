@@ -1,5 +1,5 @@
-﻿using Auto_Clicker.Data;
-using Auto_Clicker.Tools;
+﻿using Auto_Clicker_GUI.Data;
+using Auto_Clicker_GUI.Tools;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -7,7 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
-namespace Auto_Clicker
+namespace Auto_Clicker_GUI
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Windows.Input;
 
-namespace Auto_Clicker.Tools
+namespace Auto_Clicker_GUI.Tools
 {
     internal static class Utilities
     {

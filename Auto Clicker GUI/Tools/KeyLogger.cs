@@ -2,7 +2,7 @@
 using System;
 using System.Threading;
 
-namespace Auto_Clicker.Tools
+namespace Auto_Clicker_GUI.Tools
 {
     public delegate void OnKeyPress(object sender, int vKey, KeyState keyState);
 

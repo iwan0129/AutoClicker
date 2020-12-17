@@ -1,7 +1,7 @@
 ﻿using Converters;
 using System.Collections;
 
-namespace Auto_Clicker.Data
+namespace Auto_Clicker_GUI.Data
 {
     internal struct SpecialKeys
     {

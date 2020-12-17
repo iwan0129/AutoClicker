@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.30611.23
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Auto Clicker", "Auto Clicker\Auto Clicker.csproj", "{174A5AF1-1C0A-456A-B694-E88ABDF2C8B9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Auto Clicker GUI", "Auto Clicker GUI\Auto Clicker GUI.csproj", "{174A5AF1-1C0A-456A-B694-E88ABDF2C8B9}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

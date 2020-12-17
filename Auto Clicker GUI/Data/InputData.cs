@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Runtime.InteropServices;
 
-namespace Auto_Clicker.Data
+namespace Auto_Clicker_GUI.Data
 {
     internal enum DataType : uint
     {

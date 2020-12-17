@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Runtime.InteropServices;
 
-namespace Auto_Clicker
+namespace Auto_Clicker_GUI
 {
     [Flags]
     internal enum Msg : int
