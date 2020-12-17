@@ -15,42 +15,20 @@ namespace Auto_Clicker.Tools
 
     internal class KeyLogger : IDisposable
     {
-        #region Private Fields
-
         private bool Disposed;
 
-        #endregion Private Fields
+        public event OnKeyPress OnKeyPressEvent;
 
-        #region Public Constructors
+        public bool Running { get; private set; }
 
         public KeyLogger()
         {
         }
 
-        #endregion Public Constructors
-
-        #region Private Destructors
-
         ~KeyLogger()
         {
             Dispose(false);
         }
-
-        #endregion Private Destructors
-
-        #region Public Events
-
-        public event OnKeyPress OnKeyPressEvent;
-
-        #endregion Public Events
-
-        #region Public Properties
-
-        public bool Running { get; private set; }
-
-        #endregion Public Properties
-
-        #region Private Methods
 
         private void Logger()
         {
@@ -81,10 +59,6 @@ namespace Auto_Clicker.Tools
             }
         }
 
-        #endregion Private Methods
-
-        #region Protected Methods
-
         protected virtual void Dispose(bool disposing)
         {
             if (!Disposed)
@@ -99,10 +73,6 @@ namespace Auto_Clicker.Tools
                 }
             }
         }
-
-        #endregion Protected Methods
-
-        #region Public Methods
 
         public void Dispose()
         {
@@ -131,7 +101,5 @@ namespace Auto_Clicker.Tools
         {
             Running = false;
         }
-
-        #endregion Public Methods
     }
 }

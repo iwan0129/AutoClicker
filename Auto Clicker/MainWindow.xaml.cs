@@ -2,7 +2,6 @@
 using Auto_Clicker.Tools;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
@@ -15,14 +14,10 @@ namespace Auto_Clicker
     /// </summary>
     public partial class MainWindow : Window
     {
-        private readonly ProcessManager ProcessManager = new ProcessManager();
         private readonly KeyLogger KeyLogger = new KeyLogger();
         private readonly List<InputData> Inputs = new List<InputData>();
-        private readonly List<ProcessStruct> ProcessList = new List<ProcessStruct>();
 
         private readonly bool Running = true;
-
-        private ProcessStruct SelectedProcess { get; set; }
 
         private bool Recording { get; set; }
 
@@ -52,12 +47,6 @@ namespace Auto_Clicker
 
             inputThread.Start();
 
-            ProcessManager.Start();
-
-            ProcessManager.OnUpdatedProcs += ProcessManager_OnUpdatedProcs;
-
-            ProcessBox.ItemsSource = ProcessList;
-
             StartKey = SpecialKeys.VK_F7;
         }
 
@@ -75,10 +64,10 @@ namespace Auto_Clicker
         {
             while (Running)
             {
-                NativeMethods.GetWindowThreadProcessId(NativeMethods.GetForegroundWindow(), out uint pID);
-
-                if (Sending && pID == SelectedProcess.Id)
+                if (Sending)
                 {
+                    InputData lastInput = null;
+
                     foreach (InputData input in Inputs.ToArray())
                     {
                         if (!Sending)
@@ -86,13 +75,22 @@ namespace Auto_Clicker
                             break;
                         }
 
-                        input.SendInput();
+                        if (lastInput?.IsSpecialKey() ?? false)
+                        {
+                            input.CombinedSend(lastInput);
+                        }
+                        else
+                        {
+                            input.SendInput();
+                        }
+
+                        lastInput = input;
 
                         Thread.Sleep(InputDelay);
                     }
                 }
 
-                Thread.Sleep(500);
+                Thread.Sleep(1);
             }
         }
 
@@ -100,9 +98,9 @@ namespace Auto_Clicker
         {
             if (keyState == KeyState.Pressed)
             {
-                SpecialKeys.IsSpecialKey(vKey, out string specialKey);
+                bool isSpecialKey = SpecialKeys.IsSpecialKey(vKey, out string formattedKey);
 
-                string keyValue = specialKey ?? ((char)vKey).ToString();
+                string keyValue = formattedKey ?? ((char)vKey).ToString();
 
                 if ((Recording || CapturingHotkey) && vKey != 160)
                 {
@@ -124,48 +122,6 @@ namespace Auto_Clicker
                     Dispatcher.Invoke(() => StartSendingButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)));
                 }
             }
-        }
-
-        private void ProcessBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            SelectedProcess = (ProcessStruct)ProcessBox.SelectedItem;
-        }
-
-        private void ProcessManager_OnUpdatedProcs(ICollection<ProcessStruct> procs)
-        {
-            void UpdateList()
-            {
-                using IEnumerator<ProcessStruct> currProcs = ProcessList.Where(_proc => !procs.Contains(_proc)).ToList().GetEnumerator();
-
-                using IEnumerator<ProcessStruct> newProcs = procs.Where(_proc => !ProcessList.Contains(_proc)).GetEnumerator();
-
-                bool nextProc;
-
-                bool _nextProc;
-
-                do
-                {
-                    nextProc = currProcs.MoveNext();
-
-                    _nextProc = newProcs.MoveNext();
-
-                    if (nextProc)
-                    {
-                        ProcessList.Remove(currProcs.Current);
-                    }
-
-                    if (_nextProc)
-                    {
-                        ProcessList.Add(newProcs.Current);
-                    }
-                } while (nextProc || _nextProc);
-            }
-
-            UpdateList();
-
-            ProcessList.Sort((p1, p2) => string.Compare(p1.Name, p2.Name));
-
-            Dispatcher.Invoke(() => ProcessBox.Items.Refresh());
         }
 
         private void StartRecordButton_Click(object sender, RoutedEventArgs e)

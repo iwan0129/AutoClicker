@@ -17,67 +17,11 @@
 
     <Grid>
 
-        <ComboBox
-            x:Name="ProcessBox"
-            Width="611"
-            Height="37"
-            Margin="68,94,0,0"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
-            HorizontalContentAlignment="Center"
-            FontSize="22"
-            ItemsSource="{Binding IsAsync=True, Mode=OneWay}"
-            SelectionChanged="ProcessBox_SelectionChanged">
-
-            <ComboBox.ItemTemplate>
-
-                <DataTemplate>
-
-                    <StackPanel
-                        Orientation="Horizontal"
-                        VirtualizingPanel.IsVirtualizing="True"
-                        VirtualizingPanel.VirtualizationMode="Recycling">
-
-                        <TextBlock Text="{Binding Name, IsAsync=True}" />
-
-                        <TextBlock Text=" - " />
-
-                        <TextBlock Text="{Binding Id, IsAsync=True}" />
-
-                    </StackPanel>
-
-                </DataTemplate>
-
-            </ComboBox.ItemTemplate>
-
-            <ComboBox.ItemsPanel>
-
-                <ItemsPanelTemplate>
-
-                    <VirtualizingStackPanel />
-
-                </ItemsPanelTemplate>
-
-            </ComboBox.ItemsPanel>
-
-        </ComboBox>
-
-        <TextBlock
-            Width="120"
-            Height="41"
-            Margin="306,48,0,0"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
-            FontSize="32"
-            Foreground="White"
-            Text="Process"
-            TextWrapping="Wrap" />
-
         <ListBox
             x:Name="RecordedKeysBox"
-            Width="269"
-            Height="221"
-            Margin="68,146,0,0"
+            Width="367"
+            Height="345"
+            Margin="10,52,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             HorizontalContentAlignment="Center"
@@ -108,7 +52,7 @@
             x:Name="StartRecordButton"
             Width="209"
             Height="39"
-            Margin="394,146,0,0"
+            Margin="413,52,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             Click="StartRecordButton_Click"
@@ -119,7 +63,7 @@
             x:Name="ClearKeysButton"
             Width="209"
             Height="39"
-            Margin="394,200,0,0"
+            Margin="413,106,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             Click="ClearKeysButton_Click"
@@ -130,7 +74,7 @@
             x:Name="StartSendingButton"
             Width="209"
             Height="39"
-            Margin="394,256,0,0"
+            Margin="413,163,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             Click="StartSendingButton_Click"

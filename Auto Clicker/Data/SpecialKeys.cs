@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using Converters;
+using System.Collections;
 
 namespace Auto_Clicker.Data
 {
@@ -85,6 +86,11 @@ namespace Auto_Clicker.Data
             }
         }
 
+        public static bool IsSpecialKey(int vKey)
+        {
+            return SpecialKeyTable.ContainsKey(vKey);
+        }
+
         public static bool IsSpecialKey(int vKey, out string formattedKey)
         {
             if (SpecialKeyTable.ContainsKey(vKey))
@@ -99,6 +105,6 @@ namespace Auto_Clicker.Data
 
                 return false;
             }
-        }
+        }    
     }
 }

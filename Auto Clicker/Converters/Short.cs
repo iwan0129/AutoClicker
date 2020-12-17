@@ -14,6 +14,8 @@ namespace Converters
         [FieldOffset(1)]
         public byte B1;
 
+        public const int Size = 2;
+
         public static bool operator ==(Short s1, Short s2)
         {
             return s1.Value == s2.Value;
@@ -56,6 +58,15 @@ namespace Converters
         public override string ToString()
         {
             return base.ToString();
+        }
+
+        public byte[] ToArray()
+        {
+            return new[]
+            {
+                B0,
+                B1
+            };
         }
     }
 }

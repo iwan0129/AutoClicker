@@ -56,7 +56,37 @@ namespace Auto_Clicker.Data
             }
         }
 
+
+        public bool IsSpecialKey()
+        {
+            return SpecialKeys.IsSpecialKey(Data);
+        }
+
         public void SendInput()
+        {
+            INPUT[] input = ToInput();
+
+            NativeMethods.SendInput(input.Length, input, Marshal.SizeOf(typeof(INPUT)));
+        }
+
+        public void CombinedSend(InputData inputData)
+        {
+            INPUT[] input = ToInput();
+
+            INPUT[] _input = inputData.ToInput();
+
+            INPUT[] combinedInput =
+            {
+                _input[0],
+                input[0],
+                input[1],
+                _input[1]
+            };
+
+            NativeMethods.SendInput(combinedInput.Length, combinedInput, Marshal.SizeOf(typeof(INPUT)));
+        }
+
+        public INPUT[] ToInput()
         {
             INPUT[] input;
 
@@ -98,10 +128,10 @@ namespace Auto_Clicker.Data
 
                         default:
 
-                            return;
+                            return null;
                     }
 
-                    break;
+                    return input;
 
                 case DataType.Keyboard:
 
@@ -115,14 +145,12 @@ namespace Auto_Clicker.Data
 
                     input[0].Data.Keyboard.Vk = input[1].Data.Keyboard.Vk = (ushort)Data;
 
-                    break;
+                    return input;
 
                 default:
 
-                    return;
+                    return null;
             }
-
-            NativeMethods.SendInput(input.Length, input, Marshal.SizeOf(typeof(INPUT)));
         }
     }
 }
