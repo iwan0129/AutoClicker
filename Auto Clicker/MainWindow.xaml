@@ -57,7 +57,8 @@
             VerticalAlignment="Top"
             Click="StartRecordButton_Click"
             Content="Start Recording"
-            FontSize="24" />
+            FontSize="24"
+            PreviewKeyDown="StartRecordButton_PreviewKeyDown" />
 
         <Button
             x:Name="ClearKeysButton"
@@ -68,7 +69,8 @@
             VerticalAlignment="Top"
             Click="ClearKeysButton_Click"
             Content="Clear Keys"
-            FontSize="24" />
+            FontSize="24"
+            PreviewKeyDown="ClearKeysButton_PreviewKeyDown" />
 
         <Button
             x:Name="StartSendingButton"
@@ -79,14 +81,16 @@
             VerticalAlignment="Top"
             Click="StartSendingButton_Click"
             Content="Start Sending"
-            FontSize="24" />
+            FontSize="24"
+            PreviewKeyDown="StartSendingButton_PreviewKeyDown" />
 
         <Menu
+            x:Name="OptionsMenu"
             Height="35"
             VerticalAlignment="Top"
             FontSize="24">
 
-            <MenuItem Header="Settings">
+            <MenuItem x:Name="SettingsMenu" Header="Settings">
 
                 <TextBlock Text="Input Delay" />
 
@@ -103,7 +107,10 @@
 
             </MenuItem>
 
-            <MenuItem Header="Hotkeys">
+            <MenuItem
+                x:Name="HotkeysMenu"
+                Header="Hotkeys"
+                PreviewKeyDown="HotkeysMenu_PreviewKeyDown">
 
                 <TextBlock Text="Start Key" />
 
@@ -113,8 +120,7 @@
                     HorizontalContentAlignment="Center"
                     GotFocus="StartKeyBox_GotFocus"
                     IsReadOnly="True"
-                    LostFocus="StartKeyBox_LostFocus"
-                    Text="F7" />
+                    LostFocus="StartKeyBox_LostFocus" />
 
             </MenuItem>
 

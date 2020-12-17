@@ -47,7 +47,9 @@ namespace Auto_Clicker
 
             inputThread.Start();
 
-            StartKey = SpecialKeys.VK_F7;
+            StartKey = SpecialKeys.VK_F2;
+
+            StartKeyBox.Text = "F2";
         }
 
         private void ClearKeysButton_Click(object sender, RoutedEventArgs e)
@@ -66,25 +68,27 @@ namespace Auto_Clicker
             {
                 if (Sending)
                 {
-                    InputData lastInput = null;
+                    InputData[] inputs = Inputs.ToArray();
 
-                    foreach (InputData input in Inputs.ToArray())
+                    int lastInput = inputs.Length - 1;
+
+                    for (int offset = 0; offset < inputs.Length; offset++)
                     {
+                        InputData input = inputs[offset];
+
                         if (!Sending)
                         {
                             break;
                         }
 
-                        if (lastInput?.IsSpecialKey() ?? false)
+                        if (input.IsSpecialKey() && offset < lastInput)
                         {
-                            input.CombinedSend(lastInput);
+                            input.SendCombined(inputs[++offset]);
                         }
                         else
                         {
-                            input.SendInput();
+                            input.Send();
                         }
-
-                        lastInput = input;
 
                         Thread.Sleep(InputDelay);
                     }
@@ -177,6 +181,26 @@ namespace Auto_Clicker
             {
                 InputDelayBox.Text = "0";
             }
+        }
+
+        private void StartRecordButton_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            e.Handled = true;
+        }
+
+        private void ClearKeysButton_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            e.Handled = true;
+        }
+
+        private void StartSendingButton_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            e.Handled = true;
+        }
+
+        private void HotkeysMenu_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            e.Handled = true;
         }
     }
 }

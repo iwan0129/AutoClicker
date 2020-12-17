@@ -1,4 +1,5 @@
-﻿using System.Windows.Input;
+﻿using System;
+using System.Windows.Input;
 
 namespace Auto_Clicker.Tools
 {
@@ -16,6 +17,11 @@ namespace Auto_Clicker.Tools
             }
 
             return '\0';
+        }
+
+        public static T[] FindAll<T>(this T[] array, Predicate<T> predict)
+        {
+            return Array.FindAll(array, predict);
         }
     }
 }

@@ -24,13 +24,17 @@ namespace Auto_Clicker.Data
         MOUSEEVENTF_ABSOLUTE = 0x8000
     }
 
-    internal class InputData
+    internal class InputData : IDisposable
     {
         private readonly DataType Type;
 
-        public int Data { get; }
+        private bool Disposed;
 
-        public string Key { get; }
+        public int Data { get; private set; }
+
+        public string Key { get; private set; }
+
+        public INPUT[] Input { get; private set; }
 
         public InputData(string key, int data)
         {
@@ -54,103 +58,113 @@ namespace Auto_Clicker.Data
 
                     break;
             }
+
+            switch (Type)
+            {
+                case DataType.Mouse:
+
+                    Input = new INPUT[]
+                    {
+                        new INPUT(0),
+                        new INPUT(0)
+                    };
+
+                    switch (data)
+                    {
+                        case SpecialKeys.VK_LMB:
+
+                            Input[0].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_LEFTDOWN;
+
+                            Input[1].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_LEFTUP;
+
+                            break;
+
+                        case SpecialKeys.VK_MMB:
+
+                            Input[0].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_MIDDLEDOWN;
+
+                            Input[1].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_MIDDLEUP;
+
+                            break;
+
+                        case SpecialKeys.VK_RMB:
+
+                            Input[0].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_RIGHTDOWN;
+
+                            Input[1].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_RIGHTUP;
+
+                            break;
+                    }
+
+                    break;
+
+                case DataType.Keyboard:
+
+                    Input = new INPUT[]
+                    {
+                        new INPUT(1),
+                        new INPUT(1)
+                    };
+
+                    Input[1].Data.Keyboard.Flags = (uint)InputFlags.KEYEVENTF_KEYUP;
+
+                    Input[0].Data.Keyboard.Vk = Input[1].Data.Keyboard.Vk = (ushort)data;
+
+                    break;
+            }
         }
 
+        ~InputData()
+        {
+            Dispose(false);
+        }
 
         public bool IsSpecialKey()
         {
             return SpecialKeys.IsSpecialKey(Data);
         }
 
-        public void SendInput()
+        public void Send()
         {
-            INPUT[] input = ToInput();
-
-            NativeMethods.SendInput(input.Length, input, Marshal.SizeOf(typeof(INPUT)));
+            NativeMethods.SendInput(Input.Length, Input, Marshal.SizeOf(typeof(INPUT)));
         }
 
-        public void CombinedSend(InputData inputData)
+        public void SendCombined(InputData inputData)
         {
-            INPUT[] input = ToInput();
-
-            INPUT[] _input = inputData.ToInput();
-
             INPUT[] combinedInput =
             {
-                _input[0],
-                input[0],
-                input[1],
-                _input[1]
+                Input[0],
+                inputData.Input[0],
+                inputData.Input[1],
+                Input[1]
             };
 
             NativeMethods.SendInput(combinedInput.Length, combinedInput, Marshal.SizeOf(typeof(INPUT)));
         }
 
-        public INPUT[] ToInput()
+        protected virtual void Dispose(bool disposing)
         {
-            INPUT[] input;
-
-            switch (Type)
+            if (!Disposed)
             {
-                case DataType.Mouse:
+                Disposed = true;
 
-                    input = new INPUT[]
-                    {
-                        new INPUT(0),
-                        new INPUT(0)
-                    };
+                if (disposing)
+                {
+                }
 
-                    switch (Data)
-                    {
-                        case SpecialKeys.VK_LMB:
+                Input = null;
 
-                            input[0].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_LEFTDOWN;
+                Data = 0;
 
-                            input[1].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_LEFTUP;
-
-                            break;
-
-                        case SpecialKeys.VK_MMB:
-
-                            input[0].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_MIDDLEDOWN;
-
-                            input[1].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_MIDDLEUP;
-
-                            break;
-
-                        case SpecialKeys.VK_RMB:
-
-                            input[0].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_RIGHTDOWN;
-
-                            input[1].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_RIGHTUP;
-
-                            break;
-
-                        default:
-
-                            return null;
-                    }
-
-                    return input;
-
-                case DataType.Keyboard:
-
-                    input = new INPUT[]
-                    {
-                        new INPUT(1),
-                        new INPUT(1)
-                    };
-
-                    input[1].Data.Keyboard.Flags = (uint)InputFlags.KEYEVENTF_KEYUP;
-
-                    input[0].Data.Keyboard.Vk = input[1].Data.Keyboard.Vk = (ushort)Data;
-
-                    return input;
-
-                default:
-
-                    return null;
+                Key = null;
             }
+        }
+
+        public void Dispose()
+        {
+            Dispose(true);
+
+            GC.SuppressFinalize(this);
         }
     }
 }
