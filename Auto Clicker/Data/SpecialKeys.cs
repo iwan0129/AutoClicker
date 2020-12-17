@@ -65,6 +65,7 @@ namespace Auto_Clicker.Data
             { VK_RETURN, "{ENTER}" },
             { VK_SHIFT, "{SHIFT}" },
             { VK_SPACE, "{SPACE}" },
+            { VK_TAB, "{TAB}" },
             { VK_LMB, "{LEFT MOUSE}" },
             { VK_MMB, "{MIDDLE MOUSE}" },
             { VK_RMB, "{RIGHT MOUSE}" }
