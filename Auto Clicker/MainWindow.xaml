@@ -152,9 +152,10 @@
                     x:Name="InputDelayBox"
                     Width="130"
                     HorizontalContentAlignment="Center"
+                    LostFocus="InputDelayBox_LostFocus"
                     PreviewKeyDown="InputDelayBox_PreviewKeyDown"
                     Text="300"
-                    TextChanged="InputDelayBox_TextChanged" LostFocus="InputDelayBox_LostFocus" />
+                    TextChanged="InputDelayBox_TextChanged" />
 
             </MenuItem>
 
