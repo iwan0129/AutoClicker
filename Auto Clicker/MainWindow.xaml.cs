@@ -32,6 +32,8 @@ namespace Auto_Clicker
 
         private int StartKey { get; set; }
 
+        private int InputDelay { get; set; }
+
         public MainWindow()
         {
             InitializeComponent();
@@ -86,7 +88,7 @@ namespace Auto_Clicker
 
                         input.SendInput();
 
-                        Thread.Sleep(300);
+                        Thread.Sleep(InputDelay);
                     }
                 }
 
@@ -216,6 +218,30 @@ namespace Auto_Clicker
         private void StartKeyBox_GotFocus(object sender, RoutedEventArgs e)
         {
             CapturingHotkey = true;
+        }
+
+        private void InputDelayBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (!string.IsNullOrEmpty(InputDelayBox.Text))
+            {
+                InputDelay = int.Parse(InputDelayBox.Text);
+            }
+        }
+
+        private void InputDelayBox_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (!char.IsNumber(e.Key.ToChar()) && e.Key != Key.Back)
+            {
+                e.Handled = true;
+            }
+        }
+
+        private void InputDelayBox_LostFocus(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrEmpty(InputDelayBox.Text))
+            {
+                InputDelayBox.Text = "0";
+            }
         }
     }
 }

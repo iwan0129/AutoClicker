@@ -142,6 +142,22 @@
             VerticalAlignment="Top"
             FontSize="24">
 
+            <MenuItem Header="Settings">
+
+                <TextBlock Text="Input Delay" />
+
+                <TextBlock FontSize="22" Text="(In miliseconds)" />
+
+                <TextBox
+                    x:Name="InputDelayBox"
+                    Width="130"
+                    HorizontalContentAlignment="Center"
+                    PreviewKeyDown="InputDelayBox_PreviewKeyDown"
+                    Text="300"
+                    TextChanged="InputDelayBox_TextChanged" LostFocus="InputDelayBox_LostFocus" />
+
+            </MenuItem>
+
             <MenuItem Header="Hotkeys">
 
                 <TextBlock Text="Start Key" />
