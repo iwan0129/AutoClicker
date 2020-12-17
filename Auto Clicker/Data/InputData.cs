@@ -26,13 +26,13 @@ namespace Auto_Clicker.Data
 
     internal class InputData
     {
-        public int Data { get; }
-
-        public object Key { get; }
-
         private readonly DataType Type;
 
-        public InputData(object key, int data)
+        public int Data { get; }
+
+        public string Key { get; }
+
+        public InputData(string key, int data)
         {
             Key = key;
 

@@ -100,44 +100,23 @@ namespace Auto_Clicker
         {
             if (keyState == KeyState.Pressed)
             {
+                SpecialKeys.IsSpecialKey(vKey, out string specialKey);
+
+                string keyValue = specialKey ?? ((char)vKey).ToString();
+
                 if ((Recording || CapturingHotkey) && vKey != 160)
                 {
-                    object key;
-
                     if (!CapturingHotkey)
                     {
-                        if (SpecialKeys.IsSpecialKey(vKey, out string specialKey))
-                        {
-                            key = specialKey;
-                        }
-                        else
-                        {
-                            key = (char)vKey;
-                        }
-
-                        Inputs.Add(new InputData(key, vKey));
+                        Inputs.Add(new InputData(keyValue, vKey));
 
                         Dispatcher.BeginInvoke((Action)(() => RecordedKeysBox.Items.Refresh()));
                     }
-                    else
+                    else if (!SpecialKeys.IsMouseButton(vKey))
                     {
-                        if (SpecialKeys.IsMouseButton(vKey))
-                        {
-                            return;
-                        }
-                        else if (SpecialKeys.IsSpecialKey(vKey, out string specialKey))
-                        {
-                            key = specialKey;
-                        }
-                        else
-                        {
-                            key = (char)vKey;
-                        }
-
                         StartKey = vKey;
 
-                        Dispatcher.Invoke(() => StartKeyBox.Text = key.ToString());
-
+                        Dispatcher.Invoke(() => StartKeyBox.Text = keyValue);
                     }
                 }
                 else if (vKey == StartKey)
