@@ -126,7 +126,7 @@ namespace Auto_Clicker_GUI.Data
 
         public void Send()
         {
-            NativeMethods.SendInput(Input.Length, Input, Marshal.SizeOf(typeof(INPUT)));
+            NativeMethods.SendInput(Input.Length, Input, INPUT.Size);
         }
 
         public void SendCombined(InputData inputData)
@@ -139,7 +139,7 @@ namespace Auto_Clicker_GUI.Data
                 Input[1]
             };
 
-            NativeMethods.SendInput(combinedInput.Length, combinedInput, Marshal.SizeOf(typeof(INPUT)));
+            NativeMethods.SendInput(combinedInput.Length, combinedInput, INPUT.Size);
         }
 
         protected virtual void Dispose(bool disposing)

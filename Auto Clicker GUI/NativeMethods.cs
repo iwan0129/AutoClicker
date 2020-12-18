@@ -72,6 +72,8 @@ namespace Auto_Clicker_GUI
     [StructLayout(LayoutKind.Sequential)]
     internal struct INPUT
     {
+        public static readonly int Size = Marshal.SizeOf(typeof(INPUT));
+
         public uint Type;
 
         public MOUSEKEYBDHARDWAREINPUT Data;
