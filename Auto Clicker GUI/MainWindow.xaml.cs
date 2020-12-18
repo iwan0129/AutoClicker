@@ -196,7 +196,6 @@ namespace Auto_Clicker_GUI
         private void StartKeyBox_MouseEnter(object sender, MouseEventArgs e)
         {
             CapturingHotkey = true;
-
         }
 
         private void StartKeyBox_MouseLeave(object sender, MouseEventArgs e)
