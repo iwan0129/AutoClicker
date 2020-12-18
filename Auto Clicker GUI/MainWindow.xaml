@@ -118,9 +118,9 @@
                     x:Name="StartKeyBox"
                     Width="130"
                     HorizontalContentAlignment="Center"
-                    GotFocus="StartKeyBox_GotFocus"
                     IsReadOnly="True"
-                    LostFocus="StartKeyBox_LostFocus" />
+                    MouseEnter="StartKeyBox_MouseEnter"
+                    MouseLeave="StartKeyBox_MouseLeave" />
 
             </MenuItem>
 

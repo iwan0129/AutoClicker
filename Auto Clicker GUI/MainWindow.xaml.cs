@@ -149,16 +149,6 @@ namespace Auto_Clicker_GUI
             StartSendingButton.Content = Sending ? "Stop Sending" : "Start Sending";
         }
 
-        private void StartKeyBox_LostFocus(object sender, RoutedEventArgs e)
-        {
-            CapturingHotkey = false;
-        }
-
-        private void StartKeyBox_GotFocus(object sender, RoutedEventArgs e)
-        {
-            CapturingHotkey = true;
-        }
-
         private void InputDelayBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (!string.IsNullOrEmpty(InputDelayBox.Text))
@@ -201,6 +191,17 @@ namespace Auto_Clicker_GUI
         private void HotkeysMenu_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             e.Handled = true;
+        }
+
+        private void StartKeyBox_MouseEnter(object sender, MouseEventArgs e)
+        {
+            CapturingHotkey = true;
+
+        }
+
+        private void StartKeyBox_MouseLeave(object sender, MouseEventArgs e)
+        {
+            CapturingHotkey = false;
         }
     }
 }
