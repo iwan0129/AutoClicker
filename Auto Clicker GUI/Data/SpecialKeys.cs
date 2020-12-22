@@ -105,6 +105,16 @@ namespace Auto_Clicker_GUI.Data
 
                 return false;
             }
-        }    
+        }
+
+        public static string GetFormattedKey(int vKey)
+        {
+            if (SpecialKeyTable.ContainsKey(vKey))
+            {
+                return (string)SpecialKeyTable[vKey];
+            }
+
+            return null;
+        }
     }
 }

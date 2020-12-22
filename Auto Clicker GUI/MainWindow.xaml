@@ -12,6 +12,7 @@
     Background="#FF322F2F"
     Foreground="White"
     ResizeMode="NoResize"
+    SnapsToDevicePixels="True"
     WindowStyle="ToolWindow"
     mc:Ignorable="d">
 
@@ -45,6 +46,18 @@
                 </DataTemplate>
 
             </ListBox.ItemTemplate>
+
+            <ListBox.ContextMenu>
+
+                <ContextMenu>
+
+                    <MenuItem x:Name="AddTextButton" Header="Add Text" Click="AddTextButton_Click" />
+
+                    <MenuItem x:Name="RemoveKeyButton" Header="Remove Key" Click="RemoveKeyButton_Click"/>
+                    
+                </ContextMenu>
+
+            </ListBox.ContextMenu>
 
         </ListBox>
 

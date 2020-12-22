@@ -1,11 +1,13 @@
 ﻿using Auto_Clicker_GUI.Data;
 using Auto_Clicker_GUI.Tools;
+using Auto_Clicker_GUI.Windows;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace Auto_Clicker_GUI
 {
@@ -19,15 +21,17 @@ namespace Auto_Clicker_GUI
 
         private readonly bool Running = true;
 
+        private AddTextWindow TextWindow;
+
+        private int StartKey { get; set; }
+
+        private int InputDelay { get; set; }
+
         private bool Recording { get; set; }
 
         private bool Sending { get; set; }
 
         private bool CapturingHotkey { get; set; }
-
-        private int StartKey { get; set; }
-
-        private int InputDelay { get; set; }
 
         public MainWindow()
         {
@@ -52,6 +56,16 @@ namespace Auto_Clicker_GUI
             StartKeyBox.Text = "F2";
         }
 
+        private void AddedTextEvent(object sender, string text)
+        {
+            foreach (InputData inputData in text.ParseToInputData())
+            {
+                Inputs.Add(inputData);
+            }
+
+            Dispatcher.BeginInvoke((Action)(() => RecordedKeysBox.Items.Refresh()));
+        }
+
         private void ClearKeysButton_Click(object sender, RoutedEventArgs e)
         {
             if (Inputs.Count > 0)
@@ -70,7 +84,7 @@ namespace Auto_Clicker_GUI
                 {
                     InputData[] inputs = Inputs.ToArray();
 
-                    int lastInput = inputs.Length - 1;
+                    int length = inputs.Length - 1;
 
                     for (int offset = 0; offset < inputs.Length; offset++)
                     {
@@ -81,9 +95,18 @@ namespace Auto_Clicker_GUI
                             break;
                         }
 
-                        if (input.IsSpecialKey() && offset < lastInput)
+                        if (input.IsSpecialKey() && offset < length)
                         {
-                            input.SendCombined(inputs[++offset]);
+                            if (inputs[offset + 1].IsSpecialKey() && offset < length - 1)
+                            {
+                                input.Send();
+
+                                inputs[++offset].SendCombined(inputs[++offset]);
+                            }
+                            else
+                            {
+                                input.SendCombined(inputs[++offset]);
+                            }
                         }
                         else
                         {
@@ -201,6 +224,45 @@ namespace Auto_Clicker_GUI
         private void StartKeyBox_MouseLeave(object sender, MouseEventArgs e)
         {
             CapturingHotkey = false;
+        }
+
+        private void AddTextButton_Click(object sender, RoutedEventArgs e)
+        {
+            if ((TextWindow?.Handle ?? IntPtr.Zero) != IntPtr.Zero)
+            {
+                NativeMethods.SetForegroundWindow(TextWindow.Handle);
+            }
+            else if (!Recording)
+            {
+                Thread textWindowThread = new Thread(() =>
+                {
+                    TextWindow = new AddTextWindow(AddedTextEvent);
+
+                    TextWindow.Show();
+
+                    Dispatcher.Run();
+                })
+                {
+                    IsBackground = true,
+                    Priority = ThreadPriority.BelowNormal
+                };
+
+                textWindowThread.SetApartmentState(ApartmentState.STA);
+
+                textWindowThread.Start();
+            }
+        }
+
+        private void RemoveKeyButton_Click(object sender, RoutedEventArgs e)
+        {
+            int selectedIndex = RecordedKeysBox.SelectedIndex;
+
+            if (selectedIndex != -1)
+            {
+                Inputs.RemoveAt(selectedIndex);
+
+                RecordedKeysBox.Items.Refresh();
+            }
         }
     }
 }
