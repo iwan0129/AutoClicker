@@ -63,7 +63,7 @@ namespace Auto_Clicker_GUI
                 Inputs.Add(inputData);
             }
 
-            Dispatcher.BeginInvoke((Action)(() => RecordedKeysBox.Items.Refresh()));
+            Dispatcher.BeginInvoke((Action)(() => RecordedKeysBox.Items.Refresh()), DispatcherPriority.Render);
         }
 
         private void ClearKeysButton_Click(object sender, RoutedEventArgs e)
@@ -135,7 +135,7 @@ namespace Auto_Clicker_GUI
                     {
                         Inputs.Add(new InputData(keyValue, vKey));
 
-                        Dispatcher.BeginInvoke((Action)(() => RecordedKeysBox.Items.Refresh()));
+                        Dispatcher.BeginInvoke((Action)(() => RecordedKeysBox.Items.Refresh()), DispatcherPriority.Render);
                     }
                     else if (!SpecialKeys.IsMouseButton(vKey))
                     {
@@ -146,7 +146,7 @@ namespace Auto_Clicker_GUI
                 }
                 else if (vKey == StartKey)
                 {
-                    Dispatcher.Invoke(() => StartSendingButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)));
+                    Dispatcher.Invoke(() => StartSendingButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)), DispatcherPriority.Background);
                 }
             }
         }
