@@ -7,29 +7,51 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     x:Name="MainWin"
     Title="Auto Clicker GUI"
-    Width="800"
+    Width="678.5"
     Height="450"
+    MinWidth="678.5"
+    MinHeight="450"
     Background="#FF322F2F"
     Foreground="White"
-    ResizeMode="NoResize"
     SnapsToDevicePixels="True"
-    WindowStyle="ToolWindow"
+    WindowStyle="ThreeDBorderWindow"
     mc:Ignorable="d">
 
-    <Grid>
+    <Grid SnapsToDevicePixels="True">
+
+        <Grid.RowDefinitions>
+
+            <RowDefinition Height="0*" />
+
+            <RowDefinition />
+
+            <RowDefinition Height="0*" />
+
+        </Grid.RowDefinitions>
+
+        <Grid.ColumnDefinitions>
+
+            <ColumnDefinition Width="0*" />
+
+            <ColumnDefinition Width="175*" />
+
+            <ColumnDefinition Width="221*" />
+
+            <ColumnDefinition Width="0*" />
+
+        </Grid.ColumnDefinitions>
 
         <ListBox
             x:Name="RecordedKeysBox"
-            Width="367"
-            Height="345"
-            Margin="10,52,0,0"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
+            Grid.Row="1"
+            Grid.Column="1"
+            Margin="0,36,0,0"
             HorizontalContentAlignment="Center"
             Background="{x:Null}"
             FontSize="24"
             Foreground="White"
             ItemsSource="{Binding IsAsync=True, Mode=OneWay}"
+            SnapsToDevicePixels="True"
             VirtualizingPanel.IsVirtualizing="True"
             VirtualizingPanel.VirtualizationMode="Recycling">
 
@@ -39,7 +61,7 @@
 
                     <Border Height="30">
 
-                        <TextBlock Text="{Binding Key, IsAsync=True}" />
+                        <TextBlock Text="{Binding Key, IsAsync=True, Mode=OneWay}" />
 
                     </Border>
 
@@ -51,10 +73,16 @@
 
                 <ContextMenu>
 
-                    <MenuItem x:Name="AddTextButton" Header="Add Text" Click="AddTextButton_Click" />
+                    <MenuItem
+                        x:Name="AddTextButton"
+                        Click="AddTextButton_Click"
+                        Header="Add Text" />
 
-                    <MenuItem x:Name="RemoveKeyButton" Header="Remove Key" Click="RemoveKeyButton_Click"/>
-                    
+                    <MenuItem
+                        x:Name="RemoveKeyButton"
+                        Click="RemoveKeyButton_Click"
+                        Header="Remove Key" />
+
                 </ContextMenu>
 
             </ListBox.ContextMenu>
@@ -63,51 +91,70 @@
 
         <Button
             x:Name="StartRecordButton"
+            Grid.Row="1"
+            Grid.Column="2"
             Width="209"
             Height="39"
-            Margin="413,52,0,0"
+            Margin="7,40,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             Click="StartRecordButton_Click"
             Content="Start Recording"
             FontSize="24"
-            PreviewKeyDown="StartRecordButton_PreviewKeyDown" />
+            PreviewKeyDown="StartRecordButton_PreviewKeyDown"
+            SnapsToDevicePixels="True" />
 
         <Button
             x:Name="ClearKeysButton"
+            Grid.Row="1"
+            Grid.Column="2"
             Width="209"
             Height="39"
-            Margin="413,106,0,0"
+            Margin="7,95,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             Click="ClearKeysButton_Click"
             Content="Clear Keys"
             FontSize="24"
-            PreviewKeyDown="ClearKeysButton_PreviewKeyDown" />
+            PreviewKeyDown="ClearKeysButton_PreviewKeyDown"
+            SnapsToDevicePixels="True" />
 
         <Button
             x:Name="StartSendingButton"
+            Grid.Row="1"
+            Grid.Column="2"
             Width="209"
             Height="39"
-            Margin="413,163,0,0"
+            Margin="7,149,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             Click="StartSendingButton_Click"
             Content="Start Sending"
             FontSize="24"
-            PreviewKeyDown="StartSendingButton_PreviewKeyDown" />
+            PreviewKeyDown="StartSendingButton_PreviewKeyDown"
+            SnapsToDevicePixels="True" />
 
         <Menu
             x:Name="OptionsMenu"
+            Grid.Row="1"
+            Grid.Column="0"
+            Grid.ColumnSpan="3"
             Height="35"
             VerticalAlignment="Top"
-            FontSize="24">
+            FontSize="24"
+            SnapsToDevicePixels="True">
 
-            <MenuItem x:Name="SettingsMenu" Header="Settings">
+            <MenuItem
+                x:Name="SettingsMenu"
+                Header="Settings"
+                SnapsToDevicePixels="True">
 
-                <TextBlock Text="Input Delay" />
+                <TextBlock SnapsToDevicePixels="True" Text="Input Delay" />
 
-                <TextBlock FontSize="22" Text="(In miliseconds)" />
+                <TextBlock
+                    FontSize="22"
+                    SnapsToDevicePixels="True"
+                    Text="(In miliseconds)" />
 
                 <TextBox
                     x:Name="InputDelayBox"
@@ -115,6 +162,7 @@
                     HorizontalContentAlignment="Center"
                     LostFocus="InputDelayBox_LostFocus"
                     PreviewKeyDown="InputDelayBox_PreviewKeyDown"
+                    SnapsToDevicePixels="True"
                     Text="300"
                     TextChanged="InputDelayBox_TextChanged" />
 
@@ -123,9 +171,10 @@
             <MenuItem
                 x:Name="HotkeysMenu"
                 Header="Hotkeys"
-                PreviewKeyDown="HotkeysMenu_PreviewKeyDown">
+                PreviewKeyDown="HotkeysMenu_PreviewKeyDown"
+                SnapsToDevicePixels="True">
 
-                <TextBlock Text="Start Key" />
+                <TextBlock SnapsToDevicePixels="True" Text="Start Key" />
 
                 <TextBox
                     x:Name="StartKeyBox"
@@ -133,7 +182,8 @@
                     HorizontalContentAlignment="Center"
                     IsReadOnly="True"
                     MouseEnter="StartKeyBox_MouseEnter"
-                    MouseLeave="StartKeyBox_MouseLeave" />
+                    MouseLeave="StartKeyBox_MouseLeave"
+                    SnapsToDevicePixels="True" />
 
             </MenuItem>
 

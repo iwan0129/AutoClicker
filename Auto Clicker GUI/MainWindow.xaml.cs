@@ -133,9 +133,12 @@ namespace Auto_Clicker_GUI
                 {
                     if (!CapturingHotkey)
                     {
-                        Inputs.Add(new InputData(keyValue, vKey));
+                        Dispatcher.BeginInvoke((Action)(() =>
+                        {
+                            Inputs.Add(new InputData(keyValue, vKey));
 
-                        Dispatcher.BeginInvoke((Action)(() => RecordedKeysBox.Items.Refresh()), DispatcherPriority.Render);
+                            RecordedKeysBox.Items.Refresh();
+                        }), DispatcherPriority.Background);
                     }
                     else if (!SpecialKeys.IsMouseButton(vKey))
                     {
