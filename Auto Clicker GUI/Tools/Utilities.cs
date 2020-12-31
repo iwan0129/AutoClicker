@@ -26,7 +26,7 @@ namespace Auto_Clicker_GUI.Tools
             return Array.FindAll(array, predict);
         }
 
-        public static InputData[] ParseToInputData(this string str)
+        public static IEnumerable<InputData> ParseToInputData(this string str)
         {
             List<InputData> inputs = new List<InputData>();
 
@@ -76,7 +76,7 @@ namespace Auto_Clicker_GUI.Tools
                 }
             }
 
-            return inputs.ToArray();
+            return inputs;
         }
     }
 }

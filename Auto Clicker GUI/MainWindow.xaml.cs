@@ -58,12 +58,15 @@ namespace Auto_Clicker_GUI
 
         private void AddedTextEvent(object sender, string text)
         {
-            foreach (InputData inputData in text.ParseToInputData())
+            Dispatcher.BeginInvoke((Action)(() =>
             {
-                Inputs.Add(inputData);
-            }
+                foreach (InputData inputData in text.ParseToInputData())
+                {
+                    Inputs.Add(inputData);
+                }
 
-            Dispatcher.BeginInvoke((Action)(() => RecordedKeysBox.Items.Refresh()), DispatcherPriority.Render);
+                RecordedKeysBox.Items.Refresh();
+            }), DispatcherPriority.Background);
         }
 
         private void ClearKeysButton_Click(object sender, RoutedEventArgs e)
