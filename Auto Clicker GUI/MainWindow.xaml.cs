@@ -128,17 +128,13 @@ namespace Auto_Clicker_GUI
         {
             if (keyState == KeyState.Pressed)
             {
-                bool isSpecialKey = SpecialKeys.IsSpecialKey(vKey, out string formattedKey);
-
-                string keyValue = formattedKey ?? ((char)vKey).ToString();
-
                 if ((Recording || CapturingHotkey) && vKey != 160)
                 {
                     if (!CapturingHotkey)
                     {
                         Dispatcher.BeginInvoke((Action)(() =>
                         {
-                            Inputs.Add(new InputData(keyValue, vKey));
+                            Inputs.Add(new InputData(vKey));
 
                             RecordedKeysBox.Items.Refresh();
                         }), DispatcherPriority.Background);
@@ -147,7 +143,7 @@ namespace Auto_Clicker_GUI
                     {
                         StartKey = vKey;
 
-                        Dispatcher.Invoke(() => StartKeyBox.Text = keyValue);
+                        Dispatcher.Invoke(() => StartKeyBox.Text = SpecialKeys.IsSpecialKey(vKey, out string formattedKey) ? formattedKey : ((char)vKey).ToString(), DispatcherPriority.Background);
                     }
                 }
                 else if (vKey == StartKey)
@@ -161,7 +157,7 @@ namespace Auto_Clicker_GUI
         {
             Recording = !Recording;
 
-            if (!Recording && Inputs[Inputs.Count - 1].Data == SpecialKeys.VK_LMB)
+            if (!Recording && Inputs[Inputs.Count - 1].Value == SpecialKeys.VK_LMB)
             {
                 Inputs.RemoveAt(Inputs.Count - 1);
 
@@ -268,6 +264,14 @@ namespace Auto_Clicker_GUI
                 Inputs.RemoveAt(selectedIndex);
 
                 RecordedKeysBox.Items.Refresh();
+            }
+        }
+
+        private void RecordedKeysMenu_Opened(object sender, RoutedEventArgs e)
+        {
+            if (Recording)
+            {
+                RecordedKeysMenu.IsOpen = false;
             }
         }
     }

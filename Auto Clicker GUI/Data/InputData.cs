@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Runtime.InteropServices;
 
 namespace Auto_Clicker_GUI.Data
 {
@@ -30,19 +29,19 @@ namespace Auto_Clicker_GUI.Data
 
         private bool Disposed;
 
-        public int Data { get; private set; }
+        public int Value { get; private set; }
 
-        public string Key { get; private set; }
+        public string Name { get; private set; }
 
         public INPUT[] Input { get; private set; }
 
-        public InputData(string key, int data)
+        public InputData(int vKey)
         {
-            Key = key;
+            Value = vKey;
 
-            Data = data;
+            Name = SpecialKeys.IsSpecialKey(vKey, out string formattedKey) ? formattedKey : ((char)vKey).ToString();
 
-            switch (data)
+            switch (vKey)
             {
                 case SpecialKeys.VK_LMB:
                 case SpecialKeys.VK_MMB:
@@ -69,7 +68,7 @@ namespace Auto_Clicker_GUI.Data
                         new INPUT(0)
                     };
 
-                    switch (data)
+                    switch (vKey)
                     {
                         case SpecialKeys.VK_LMB:
 
@@ -108,7 +107,7 @@ namespace Auto_Clicker_GUI.Data
 
                     Input[1].Data.Keyboard.Flags = (uint)InputFlags.KEYEVENTF_KEYUP;
 
-                    Input[0].Data.Keyboard.Vk = Input[1].Data.Keyboard.Vk = (ushort)data;
+                    Input[0].Data.Keyboard.Vk = Input[1].Data.Keyboard.Vk = (ushort)vKey;
 
                     break;
             }
@@ -121,7 +120,7 @@ namespace Auto_Clicker_GUI.Data
 
         public bool IsSpecialKey()
         {
-            return SpecialKeys.IsSpecialKey(Data);
+            return SpecialKeys.IsSpecialKey(Value);
         }
 
         public void Send()
@@ -154,9 +153,9 @@ namespace Auto_Clicker_GUI.Data
 
                 Input = null;
 
-                Data = 0;
+                Value = 0;
 
-                Key = null;
+                Name = null;
             }
         }
 

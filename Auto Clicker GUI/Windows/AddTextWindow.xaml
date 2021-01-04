@@ -8,13 +8,14 @@
     x:Name="AddTextWin"
     Title="Add Text"
     Width="601.554"
-    WindowStyle="ToolWindow"
-    ResizeMode="NoResize"
     Height="289.373"
     Background="#FF322F2F"
+    Closing="AddTextWin_Closing"
     Foreground="White"
+    ResizeMode="NoResize"
     SnapsToDevicePixels="True"
-    mc:Ignorable="d" Closing="AddTextWin_Closing">
+    WindowStyle="ThreeDBorderWindow"
+    mc:Ignorable="d">
 
     <Grid>
 
@@ -25,20 +26,22 @@
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             Background="{x:Null}"
+            CaretBrush="White"
             FontSize="24"
             Foreground="White"
             Text=""
-            TextWrapping="Wrap" CaretBrush="White" />
+            TextWrapping="Wrap" />
 
         <Button
             x:Name="AddTextButton"
             Width="174"
             Height="50"
-            Margin="192,181,0,0"
+            Margin="192,174,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
+            Click="AddTextButton_Click"
             Content="Add Text"
-            FontSize="24" Click="AddTextButton_Click" />
+            FontSize="24" />
 
     </Grid>
 

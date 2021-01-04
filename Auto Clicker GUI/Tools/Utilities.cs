@@ -38,8 +38,6 @@ namespace Auto_Clicker_GUI.Tools
 
                 int extraKey = 0;
 
-                string keyValue;
-
                 if (char.IsLetter(c))
                 {
                     if (c >= 97 && c <= 122)
@@ -57,22 +55,16 @@ namespace Auto_Clicker_GUI.Tools
                 {
                     vKey = c;
                 }
-               
+
                 if (extraKey == 0)
                 {
-                    keyValue = SpecialKeys.GetFormattedKey(vKey) ?? c.ToString();
-
-                    inputs.Add(new InputData(keyValue, vKey));
+                    inputs.Add(new InputData(vKey));
                 }
                 else
                 {
-                    keyValue = SpecialKeys.GetFormattedKey(extraKey);
+                    inputs.Add(new InputData(extraKey));
 
-                    inputs.Add(new InputData(keyValue, extraKey));
-
-                    keyValue = SpecialKeys.GetFormattedKey(vKey) ?? c.ToString();
-
-                    inputs.Add(new InputData(keyValue, vKey));
+                    inputs.Add(new InputData(vKey));
                 }
             }
 

@@ -61,7 +61,7 @@
 
                     <Border Height="30">
 
-                        <TextBlock Text="{Binding Key, IsAsync=True, Mode=OneWay}" />
+                        <TextBlock Text="{Binding Name, IsAsync=True, Mode=OneWay}" />
 
                     </Border>
 
@@ -71,7 +71,7 @@
 
             <ListBox.ContextMenu>
 
-                <ContextMenu>
+                <ContextMenu x:Name="RecordedKeysMenu" Opened="RecordedKeysMenu_Opened">
 
                     <MenuItem
                         x:Name="AddTextButton"
