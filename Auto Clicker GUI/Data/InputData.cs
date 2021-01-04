@@ -8,19 +8,22 @@ namespace Auto_Clicker_GUI.Data
         Keyboard = 1
     }
 
-    [Flags]
-    internal enum InputFlags : uint
+    internal struct MOUSEEVENTF
     {
-        MOUSEEVENTF_MOVE = 0x0001,
-        MOUSEEVENTF_LEFTDOWN = 0x0002,
-        KEYEVENTF_KEYUP = MOUSEEVENTF_LEFTDOWN,
-        MOUSEEVENTF_LEFTUP = 0x0004,
-        MOUSEEVENTF_RIGHTDOWN = 0x0008,
-        MOUSEEVENTF_RIGHTUP = 0x0010,
-        MOUSEEVENTF_MIDDLEDOWN = 0x0020,
-        MOUSEEVENTF_MIDDLEUP = 0x0040,
-        MOUSEEVENTF_WHEEL = 0x0800,
-        MOUSEEVENTF_ABSOLUTE = 0x8000
+        public const uint MOVE = 0x0001;
+        public const uint LEFTDOWN = 0x0002;
+        public const uint LEFTUP = 0x0004;
+        public const uint RIGHTDOWN = 0x0008;
+        public const uint RIGHTUP = 0x0010;
+        public const uint MIDDLEDOWN = 0x0020;
+        public const uint MIDDLEUP = 0x0040;
+        public const uint WHEEL = 0x0800;
+        public const uint ABSOLUTE = 0x8000;
+    }
+
+    internal struct KEYEVENTF
+    {
+        public const uint KEYUP = 0x0002;
     }
 
     internal class InputData : IDisposable
@@ -72,25 +75,25 @@ namespace Auto_Clicker_GUI.Data
                     {
                         case SpecialKeys.VK_LMB:
 
-                            Input[0].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_LEFTDOWN;
+                            Input[0].Data.Mouse.Flags = MOUSEEVENTF.LEFTDOWN;
 
-                            Input[1].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_LEFTUP;
+                            Input[1].Data.Mouse.Flags = MOUSEEVENTF.LEFTUP;
 
                             break;
 
                         case SpecialKeys.VK_MMB:
 
-                            Input[0].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_MIDDLEDOWN;
+                            Input[0].Data.Mouse.Flags = MOUSEEVENTF.MIDDLEDOWN;
 
-                            Input[1].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_MIDDLEUP;
+                            Input[1].Data.Mouse.Flags = MOUSEEVENTF.MIDDLEUP;
 
                             break;
 
                         case SpecialKeys.VK_RMB:
 
-                            Input[0].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_RIGHTDOWN;
+                            Input[0].Data.Mouse.Flags = MOUSEEVENTF.RIGHTDOWN;
 
-                            Input[1].Data.Mouse.Flags = (uint)InputFlags.MOUSEEVENTF_RIGHTUP;
+                            Input[1].Data.Mouse.Flags = MOUSEEVENTF.RIGHTUP;
 
                             break;
                     }
@@ -105,7 +108,7 @@ namespace Auto_Clicker_GUI.Data
                         new INPUT(1)
                     };
 
-                    Input[1].Data.Keyboard.Flags = (uint)InputFlags.KEYEVENTF_KEYUP;
+                    Input[1].Data.Keyboard.Flags = KEYEVENTF.KEYUP;
 
                     Input[0].Data.Keyboard.Vk = Input[1].Data.Keyboard.Vk = (ushort)vKey;
 
