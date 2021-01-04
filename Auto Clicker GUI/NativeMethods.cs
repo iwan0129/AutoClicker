@@ -60,13 +60,31 @@ namespace Auto_Clicker_GUI
         INHERIT = 0x80000000
     }
 
+    internal struct MOUSEEVENTF
+    {
+        public const uint MOVE = 0x0001;
+        public const uint LEFTDOWN = 0x0002;
+        public const uint LEFTUP = 0x0004;
+        public const uint RIGHTDOWN = 0x0008;
+        public const uint RIGHTUP = 0x0010;
+        public const uint MIDDLEDOWN = 0x0020;
+        public const uint MIDDLEUP = 0x0040;
+        public const uint WHEEL = 0x0800;
+        public const uint ABSOLUTE = 0x8000;
+    }
+
+    internal struct KEYEVENTF
+    {
+        public const uint KEYUP = 0x0002;
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     internal struct HARDWAREINPUT
     {
-        public uint Msg;
+        public int Msg;
 
-        public ushort ParamL;
-        public ushort ParamH;
+        public short ParamL;
+        public short ParamH;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -89,8 +107,8 @@ namespace Auto_Clicker_GUI
     [StructLayout(LayoutKind.Sequential)]
     internal struct KEYBDINPUT
     {
-        public ushort Vk;
-        public ushort Scan;
+        public short Vk;
+        public short Scan;
 
         public uint Flags;
         public uint Time;
@@ -101,13 +119,13 @@ namespace Auto_Clicker_GUI
     [StructLayout(LayoutKind.Sequential)]
     internal struct MOUSEINPUT
     {
-        public uint X;
-        public uint Y;
-        public uint MouseData;
+        public int X;
+        public int Y;
+        public int MouseData;
         public uint Flags;
         public uint Time;
 
-        public IntPtr ExtraInfo;
+        public UIntPtr ExtraInfo;
     }
 
     [StructLayout(LayoutKind.Explicit)]
