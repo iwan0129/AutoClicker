@@ -148,7 +148,7 @@ namespace Auto_Clicker_GUI
                 }
                 else if (vKey == StartKey)
                 {
-                    Dispatcher.Invoke(() => StartSendingButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)), DispatcherPriority.Background);
+                    Dispatcher.Invoke(() => StartSendingButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)), DispatcherPriority.Render);
                 }
             }
         }

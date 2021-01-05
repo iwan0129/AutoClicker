@@ -110,11 +110,11 @@ namespace Auto_Clicker_GUI
         public short Vk;
         public short Scan;
 
-        public int Time;
-
         public uint Flags;
 
-        public IntPtr ExtraInfo;
+        public int Time;
+
+        public UIntPtr ExtraInfo;
     }
 
     [StructLayout(LayoutKind.Sequential)]

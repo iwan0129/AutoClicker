@@ -43,15 +43,15 @@ namespace Auto_Clicker_GUI.Data
                     break;
             }
 
+            Input = new[]
+            {
+                new INPUT((uint)Type),
+                new INPUT((uint)Type)
+            };
+
             switch (Type)
             {
                 case DataType.Mouse:
-
-                    Input = new INPUT[]
-                    {
-                        new INPUT(0),
-                        new INPUT(0)
-                    };
 
                     switch (vKey)
                     {
@@ -83,12 +83,6 @@ namespace Auto_Clicker_GUI.Data
                     break;
 
                 case DataType.Keyboard:
-
-                    Input = new INPUT[]
-                    {
-                        new INPUT(1),
-                        new INPUT(1)
-                    };
 
                     Input[1].Data.Keyboard.Flags = KEYEVENTF.KEYUP;
 
