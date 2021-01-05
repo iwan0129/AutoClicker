@@ -110,8 +110,9 @@ namespace Auto_Clicker_GUI
         public short Vk;
         public short Scan;
 
+        public int Time;
+
         public uint Flags;
-        public uint Time;
 
         public IntPtr ExtraInfo;
     }
@@ -122,6 +123,7 @@ namespace Auto_Clicker_GUI
         public int X;
         public int Y;
         public int MouseData;
+
         public uint Flags;
         public uint Time;
 
