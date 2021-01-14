@@ -32,7 +32,19 @@ namespace Auto_Clicker_GUI
         SUSPEND_RESUME = 0x0800,
         QUERY_LIMITED_INFORMATION = 0x1000,
         SYNCHRONIZE = 0x00100000,
-        ALL_ACCESS = CREATE_PROCESS | CREATE_THREAD | DUP_HANDLE | QUERY_INFORMATION | QUERY_LIMITED_INFORMATION | SET_INFORMATION | SET_QUOTA | SUSPEND_RESUME | TERMINATE | VM_OPERATION | VM_READ | VM_WRITE | SYNCHRONIZE
+        ALL_ACCESS = CREATE_PROCESS
+            | CREATE_THREAD
+            | DUP_HANDLE
+            | QUERY_INFORMATION
+            | QUERY_LIMITED_INFORMATION
+            | SET_INFORMATION
+            | SET_QUOTA
+            | SUSPEND_RESUME
+            | TERMINATE
+            | VM_OPERATION
+            | VM_READ
+            | VM_WRITE
+            | SYNCHRONIZE
     }
 
     internal enum PROCESSPRIORITY : int
@@ -169,38 +181,14 @@ namespace Auto_Clicker_GUI
 
     internal static class NativeMethods
     {
-        [DllImport("gdi32.dll", SetLastError = true)]
-        public static extern bool BitBlt(IntPtr hdcDest, int xDest, int yDest, int wDest, int hDest, IntPtr hdcSource, int xSrc, int ySrc, int RasterOp);
-
-        [DllImport("user32.dll")]
-        public static extern bool BlockInput(bool fBlockIt);
-
-        [DllImport("kernel32.dll", SetLastError = true)]
-        public static extern bool CloseHandle(IntPtr Handle);
-
-        [DllImport("gdi32.dll", SetLastError = true)]
-        public static extern IntPtr CreateCompatibleBitmap(IntPtr hdc, int nWidth, int nHeight);
-
-        [DllImport("gdi32.dll", SetLastError = true)]
-        public static extern IntPtr CreateCompatibleDC(IntPtr hdc);
-
         [DllImport("kernel32.dll", SetLastError = true)]
         public static extern IntPtr CreateToolhelp32Snapshot(TH32CS dwFlags, uint th32ProcessID);
-
-        [DllImport("gdi32.dll", SetLastError = true)]
-        public static extern int DeleteDC(IntPtr hDc);
-
-        [DllImport("gdi32.dll", SetLastError = true)]
-        public static extern int DeleteObject(IntPtr Ptr);
 
         [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
         public static extern IntPtr FindWindow(string lpName, string lpMessage);
 
         [DllImport("user32.dll")]
         public static extern short GetAsyncKeyState(int vKey);
-
-        [DllImport("user32.dll", SetLastError = true)]
-        public static extern IntPtr GetDC(IntPtr hWnd);
 
         [DllImport("user32.dll")]
         public static extern IntPtr GetForegroundWindow();

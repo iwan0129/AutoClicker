@@ -17,6 +17,7 @@ namespace Auto_Clicker_GUI
     public partial class MainWindow : Window
     {
         private readonly KeyLogger KeyLogger = new KeyLogger();
+
         private readonly List<InputData> Inputs = new List<InputData>();
 
         private readonly bool Running = true;
@@ -143,12 +144,17 @@ namespace Auto_Clicker_GUI
                     {
                         StartKey = vKey;
 
-                        Dispatcher.Invoke(() => StartKeyBox.Text = SpecialKeys.IsSpecialKey(vKey, out string formattedKey) ? formattedKey : ((char)vKey).ToString(), DispatcherPriority.Background);
+                        Dispatcher.Invoke(() => StartKeyBox.Text = SpecialKeys.IsSpecialKey(vKey,
+                            out string formattedKey)
+                        ? formattedKey
+                        : ((char)vKey).ToString(),
+                        DispatcherPriority.Background);
                     }
                 }
                 else if (vKey == StartKey)
                 {
-                    Dispatcher.Invoke(() => StartSendingButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)), DispatcherPriority.Render);
+                    Dispatcher.Invoke(() => StartSendingButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)),
+                        DispatcherPriority.Render);
                 }
             }
         }
