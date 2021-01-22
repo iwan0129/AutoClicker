@@ -128,6 +128,7 @@ namespace Auto_Clicker_GUI.Data
 
                 if (disposing)
                 {
+
                 }
 
                 Input = null;
