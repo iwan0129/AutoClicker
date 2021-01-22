@@ -53,8 +53,6 @@
 
 ![Screenshot]
 
-Program That Simulates Input
-
 ### Built With
 .NET Framework 4.5
 
@@ -76,10 +74,6 @@ Start the program.<br>
 Start GTA5 and enter public online lobby.<br>
 After you load the lobby press enter and wait for 10 seconds.<br>
 After the empty session is made you can close the program<br>
-
-## Note
-
-If you want to change the time for which the game thread is frozen look at `private const int SuspendTime` in [Program.cs]
 
 ## Roadmap
 
