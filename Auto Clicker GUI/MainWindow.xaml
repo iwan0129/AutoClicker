@@ -17,7 +17,7 @@
     WindowStyle="ThreeDBorderWindow"
     mc:Ignorable="d">
 
-    <Grid SnapsToDevicePixels="True">
+    <Grid>
 
         <Grid.RowDefinitions>
 
@@ -51,7 +51,6 @@
             FontSize="24"
             Foreground="White"
             ItemsSource="{Binding IsAsync=True, Mode=OneWay}"
-            SnapsToDevicePixels="True"
             VirtualizingPanel.IsVirtualizing="True"
             VirtualizingPanel.VirtualizationMode="Recycling">
 
@@ -101,8 +100,7 @@
             Click="StartRecordButton_Click"
             Content="Start Recording"
             FontSize="24"
-            PreviewKeyDown="StartRecordButton_PreviewKeyDown"
-            SnapsToDevicePixels="True" />
+            PreviewKeyDown="StartRecordButton_PreviewKeyDown" />
 
         <Button
             x:Name="ClearKeysButton"
@@ -116,8 +114,7 @@
             Click="ClearKeysButton_Click"
             Content="Clear Keys"
             FontSize="24"
-            PreviewKeyDown="ClearKeysButton_PreviewKeyDown"
-            SnapsToDevicePixels="True" />
+            PreviewKeyDown="ClearKeysButton_PreviewKeyDown" />
 
         <Button
             x:Name="StartSendingButton"
@@ -131,8 +128,7 @@
             Click="StartSendingButton_Click"
             Content="Start Sending"
             FontSize="24"
-            PreviewKeyDown="StartSendingButton_PreviewKeyDown"
-            SnapsToDevicePixels="True" />
+            PreviewKeyDown="StartSendingButton_PreviewKeyDown" />
 
         <Menu
             x:Name="OptionsMenu"
@@ -141,20 +137,13 @@
             Grid.ColumnSpan="3"
             Height="35"
             VerticalAlignment="Top"
-            FontSize="24"
-            SnapsToDevicePixels="True">
+            FontSize="24">
 
-            <MenuItem
-                x:Name="SettingsMenu"
-                Header="Settings"
-                SnapsToDevicePixels="True">
+            <MenuItem x:Name="SettingsMenu" Header="Settings">
 
-                <TextBlock SnapsToDevicePixels="True" Text="Input Delay" />
+                <TextBlock Text="Input Delay" />
 
-                <TextBlock
-                    FontSize="22"
-                    SnapsToDevicePixels="True"
-                    Text="(In miliseconds)" />
+                <TextBlock FontSize="22" Text="(In miliseconds)" />
 
                 <TextBox
                     x:Name="InputDelayBox"
@@ -162,7 +151,6 @@
                     HorizontalContentAlignment="Center"
                     LostFocus="InputDelayBox_LostFocus"
                     PreviewKeyDown="InputDelayBox_PreviewKeyDown"
-                    SnapsToDevicePixels="True"
                     Text="300"
                     TextChanged="InputDelayBox_TextChanged" />
 
@@ -171,10 +159,9 @@
             <MenuItem
                 x:Name="HotkeysMenu"
                 Header="Hotkeys"
-                PreviewKeyDown="HotkeysMenu_PreviewKeyDown"
-                SnapsToDevicePixels="True">
+                PreviewKeyDown="HotkeysMenu_PreviewKeyDown">
 
-                <TextBlock SnapsToDevicePixels="True" Text="Start Key" />
+                <TextBlock Text="Start Key" />
 
                 <TextBox
                     x:Name="StartKeyBox"
@@ -182,8 +169,7 @@
                     HorizontalContentAlignment="Center"
                     IsReadOnly="True"
                     MouseEnter="StartKeyBox_MouseEnter"
-                    MouseLeave="StartKeyBox_MouseLeave"
-                    SnapsToDevicePixels="True" />
+                    MouseLeave="StartKeyBox_MouseLeave" />
 
             </MenuItem>
 
