@@ -13,6 +13,8 @@
 
                 <ResourceDictionary Source="Styles/DataGrid.xaml" />
 
+                <ResourceDictionary Source="Styles/ScrollBar.xaml" />
+                
             </ResourceDictionary.MergedDictionaries>
 
         </ResourceDictionary>

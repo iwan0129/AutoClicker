@@ -57,6 +57,7 @@
             FontSize="24"
             Foreground="White"
             HeadersVisibility="None"
+            HorizontalScrollBarVisibility="Hidden"
             ItemsSource="{Binding IsAsync=True, Mode=OneWay}"
             PreviewMouseUp="RecordedKeysBox_PreviewMouseUp"
             ScrollViewer.CanContentScroll="True"
