@@ -14,7 +14,9 @@
                 <ResourceDictionary Source="Styles/DataGrid.xaml" />
 
                 <ResourceDictionary Source="Styles/ScrollBar.xaml" />
-                
+
+                <ResourceDictionary Source="Styles/Button.xaml" />
+
             </ResourceDictionary.MergedDictionaries>
 
         </ResourceDictionary>

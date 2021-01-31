@@ -11,7 +11,7 @@
     Height="450"
     MinWidth="678.5"
     MinHeight="450"
-    Background="#FF322F2F"
+    Background="#272525"
     Foreground="White"
     SnapsToDevicePixels="True"
     WindowStyle="ThreeDBorderWindow"
@@ -33,9 +33,9 @@
 
             <ColumnDefinition Width="0*" />
 
-            <ColumnDefinition Width="175*" />
+            <ColumnDefinition Width="169*" />
 
-            <ColumnDefinition Width="221*" />
+            <ColumnDefinition Width="166*" />
 
             <ColumnDefinition Width="0*" />
 
@@ -48,13 +48,13 @@
             Margin="0,36,0,0"
             HorizontalContentAlignment="Center"
             AutoGenerateColumns="False"
-            Background="#FF322F2F"
+            Background="#272525"
             CanUserAddRows="False"
             CanUserDeleteRows="False"
             CanUserReorderColumns="True"
             EnableColumnVirtualization="True"
             EnableRowVirtualization="True"
-            FontSize="24"
+            FontSize="28"
             Foreground="White"
             HeadersVisibility="None"
             HorizontalScrollBarVisibility="Hidden"
@@ -112,42 +112,49 @@
             x:Name="StartRecordButton"
             Grid.Row="1"
             Grid.Column="2"
-            Width="209"
-            Height="39"
-            Margin="7,40,0,0"
+            Width="221"
+            Height="54"
+            Margin="10,42,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
+            Background="#3A3737"
+            BorderBrush="Red"
             Click="StartRecordButton_Click"
             Content="Start Recording"
-            FontSize="24"
+            FontSize="28"
+            Foreground="White"
             PreviewKeyDown="StartRecordButton_PreviewKeyDown" />
 
         <Button
             x:Name="ClearKeysButton"
             Grid.Row="1"
             Grid.Column="2"
-            Width="209"
-            Height="39"
-            Margin="7,95,0,0"
+            Width="221"
+            Height="54"
+            Margin="10,106,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
+            Background="#3A3737"
             Click="ClearKeysButton_Click"
             Content="Clear Keys"
-            FontSize="24"
+            FontSize="28"
+            Foreground="White"
             PreviewKeyDown="ClearKeysButton_PreviewKeyDown" />
 
         <Button
             x:Name="StartSendingButton"
             Grid.Row="1"
             Grid.Column="2"
-            Width="209"
-            Height="39"
-            Margin="7,149,0,0"
+            Width="221"
+            Height="54"
+            Margin="10,170,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
+            Background="#3A3737"
             Click="StartSendingButton_Click"
             Content="Start Sending"
-            FontSize="24"
+            FontSize="28"
+            Foreground="White"
             PreviewKeyDown="StartSendingButton_PreviewKeyDown" />
 
         <Menu
