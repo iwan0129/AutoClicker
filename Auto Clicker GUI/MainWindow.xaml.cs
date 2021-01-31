@@ -7,6 +7,7 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace Auto_Clicker_GUI
@@ -274,6 +275,36 @@ namespace Auto_Clicker_GUI
             {
                 RecordedKeysMenu.IsOpen = false;
             }
+        }
+
+        private void RecordedKeysBox_PreviewMouseUp(object sender, MouseButtonEventArgs e)
+        {
+            void PerformDrag(DataGrid dataGrid)
+            {
+                int index = RecordedKeysBox.SelectedIndex;
+
+                int _index = Inputs.IndexOf(dataGrid.GetLastSelectedItem<InputData>());
+
+                if (index >= 0 && _index != index)
+                {
+                    InputUpdate update = new InputUpdate(Inputs[index]);
+
+                    InputUpdate _update = new InputUpdate(Inputs[_index]);
+
+                    Inputs[_index].Update(update);
+
+                    Inputs[index].Update(_update);
+
+                    RecordedKeysBox.SelectedIndex = _index;
+                }
+            }
+
+            if (!Recording && RecordedKeysBox.SelectedItems.Count > 1)
+            {
+                PerformDrag(RecordedKeysBox);
+            }
+
+            RecordedKeysBox.Focus();
         }
     }
 }

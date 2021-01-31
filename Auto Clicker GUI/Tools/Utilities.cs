@@ -1,7 +1,11 @@
 ﻿using Auto_Clicker_GUI.Data;
 using System;
 using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace Auto_Clicker_GUI.Tools
 {
@@ -69,6 +73,13 @@ namespace Auto_Clicker_GUI.Tools
             }
 
             return inputs;
+        }
+
+        public static T GetLastSelectedItem<T>(this DataGrid dataGrid)
+        {
+            int length = dataGrid.SelectedItems.Count;
+
+            return (T)dataGrid.SelectedItems[length > 1 ? length - 1 : length];
         }
     }
 }

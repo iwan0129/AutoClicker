@@ -41,34 +41,53 @@
 
         </Grid.ColumnDefinitions>
 
-        <ListBox
+        <DataGrid
             x:Name="RecordedKeysBox"
             Grid.Row="1"
             Grid.Column="1"
             Margin="0,36,0,0"
             HorizontalContentAlignment="Center"
-            Background="{x:Null}"
+            AutoGenerateColumns="False"
+            Background="#FF322F2F"
+            CanUserAddRows="False"
+            CanUserDeleteRows="False"
+            CanUserReorderColumns="True"
+            EnableColumnVirtualization="True"
+            EnableRowVirtualization="True"
             FontSize="24"
             Foreground="White"
+            HeadersVisibility="None"
             ItemsSource="{Binding IsAsync=True, Mode=OneWay}"
+            PreviewMouseUp="RecordedKeysBox_PreviewMouseUp"
+            ScrollViewer.CanContentScroll="True"
+            SelectionMode="Extended"
+            Style="{StaticResource DataGridStyle}"
             VirtualizingPanel.IsVirtualizing="True"
+            VirtualizingPanel.ScrollUnit="Pixel"
             VirtualizingPanel.VirtualizationMode="Recycling">
 
-            <ListBox.ItemTemplate>
+            <DataGrid.Columns>
 
-                <DataTemplate>
+                <DataGridTextColumn
+                    Width="*"
+                    MinWidth="300"
+                    Binding="{Binding Name, IsAsync=True, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}">
 
-                    <Border Height="30">
+                    <DataGridTextColumn.ElementStyle>
 
-                        <TextBlock Text="{Binding Name, IsAsync=True, Mode=OneWay}" />
+                        <Style>
 
-                    </Border>
+                            <Setter Property="TextBlock.HorizontalAlignment" Value="Center" />
 
-                </DataTemplate>
+                        </Style>
 
-            </ListBox.ItemTemplate>
+                    </DataGridTextColumn.ElementStyle>
 
-            <ListBox.ContextMenu>
+                </DataGridTextColumn>
+
+            </DataGrid.Columns>
+
+            <DataGrid.ContextMenu>
 
                 <ContextMenu x:Name="RecordedKeysMenu" Opened="RecordedKeysMenu_Opened">
 
@@ -84,9 +103,9 @@
 
                 </ContextMenu>
 
-            </ListBox.ContextMenu>
+            </DataGrid.ContextMenu>
 
-        </ListBox>
+        </DataGrid>
 
         <Button
             x:Name="StartRecordButton"

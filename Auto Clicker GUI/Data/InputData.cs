@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 
 namespace Auto_Clicker_GUI.Data
 {
@@ -8,23 +9,53 @@ namespace Auto_Clicker_GUI.Data
         Keyboard = 1
     }
 
-    internal class InputData : IDisposable
+    internal struct InputUpdate
+    {
+        public string Name;
+
+        public int Value;
+
+        public INPUT[] Input;
+
+        public InputUpdate(InputData inputData)
+        {
+            Value = inputData.Value;
+
+            Name = inputData.Name;
+
+            Input = inputData.Input;
+        }
+    }
+
+    internal class InputData : IDisposable, INotifyPropertyChanged
     {
         private readonly DataType Type;
 
+        private string _Name;
+
         private bool Disposed;
+
+        public event PropertyChangedEventHandler PropertyChanged;
 
         public int Value { get; private set; }
 
-        public string Name { get; private set; }
-
         public INPUT[] Input { get; private set; }
+
+        public string Name
+        {
+            get => _Name;
+
+            set
+            {
+
+            }
+        }
 
         public InputData(int vKey)
         {
-            Value = vKey;
+            _Name = SpecialKeys.IsSpecialKey(vKey, out string formattedKey) ? formattedKey : ((char)vKey).ToString();
 
-            Name = SpecialKeys.IsSpecialKey(vKey, out string formattedKey) ? formattedKey : ((char)vKey).ToString();
+            Value = vKey;
 
             switch (vKey)
             {
@@ -97,9 +128,20 @@ namespace Auto_Clicker_GUI.Data
             Dispose(false);
         }
 
+        public void Update(InputUpdate update)
+        {
+            _Name = update.Name;
+
+            Value = update.Value;
+
+            Input = update.Input;
+
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Name"));
+        }
+
         public bool IsSpecialKey()
         {
-            return SpecialKeys.IsSpecialKey(Value);
+            return SpecialKeys.IsSpecialKey(Input[0].Data.Keyboard.Vk);
         }
 
         public void Send()
