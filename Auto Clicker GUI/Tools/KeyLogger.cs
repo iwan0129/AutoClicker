@@ -34,22 +34,22 @@ namespace Auto_Clicker_GUI.Tools
         {
             static bool IsPressedOrHeld(Short keyConverter, out KeyState keyState)
             {
-                return (keyState = keyConverter.B0 == 1 
-                    ? KeyState.Pressed 
-                    : keyConverter.B1 == 0x80 
-                    ? KeyState.Held 
+                return (keyState = keyConverter.B0 == 1
+                    ? KeyState.Pressed
+                    : keyConverter.B1 == 0x80
+                    ? KeyState.Held
                     : KeyState.None) != KeyState.None;
             }
 
-            Short keyConverter = new Short();
+            Short _key = new Short();
 
             while (Running)
             {
                 for (int key = 0; key <= 255; key++)
                 {
-                    keyConverter.Value = NativeMethods.GetAsyncKeyState(key);
+                    _key.Value = NativeMethods.GetAsyncKeyState(key);
 
-                    if (IsPressedOrHeld(keyConverter, out KeyState keyState))
+                    if (IsPressedOrHeld(_key, out KeyState keyState))
                     {
                         OnKeyPressEvent?.BeginInvoke(this, key, keyState, null, null);
                     }
