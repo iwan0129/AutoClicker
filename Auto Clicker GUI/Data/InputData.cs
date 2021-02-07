@@ -57,27 +57,16 @@ namespace Auto_Clicker_GUI.Data
 
             Value = vKey;
 
-            switch (vKey)
+            Type = vKey switch
             {
-                case SpecialKeys.VK_LMB:
-                case SpecialKeys.VK_MMB:
-                case SpecialKeys.VK_RMB:
+                SpecialKeys.VK_LMB or SpecialKeys.VK_MMB or SpecialKeys.VK_RMB => DataType.Mouse,
+                _ => DataType.Keyboard,
+            };
 
-                    Type = DataType.Mouse;
-
-                    break;
-
-                default:
-
-                    Type = DataType.Keyboard;
-
-                    break;
-            }
-
-            Input = new[]
+            Input = new INPUT[]
             {
-                new INPUT((uint)Type),
-                new INPUT((uint)Type)
+                new((uint)Type),
+                new((uint)Type)
             };
 
             switch (Type)
@@ -136,7 +125,7 @@ namespace Auto_Clicker_GUI.Data
 
             Input = update.Input;
 
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Name"));
+            PropertyChanged?.Invoke(this, new("Name"));
         }
 
         public bool IsSpecialKey()

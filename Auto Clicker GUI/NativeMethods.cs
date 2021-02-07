@@ -100,7 +100,7 @@ namespace Auto_Clicker_GUI
         {
             Type = type;
 
-            Data = new MOUSEKEYBDHARDWAREINPUT();
+            Data = new();
         }
     }
 

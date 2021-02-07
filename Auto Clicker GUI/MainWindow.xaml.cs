@@ -7,7 +7,6 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace Auto_Clicker_GUI
@@ -17,9 +16,9 @@ namespace Auto_Clicker_GUI
     /// </summary>
     public partial class MainWindow : Window
     {
-        private readonly KeyLogger KeyLogger = new KeyLogger();
+        private readonly KeyLogger KeyLogger = new();
 
-        private readonly List<InputData> Inputs = new List<InputData>();
+        private readonly List<InputData> Inputs = new();
 
         private readonly bool Running = true;
 
@@ -45,7 +44,7 @@ namespace Auto_Clicker_GUI
 
             RecordedKeysBox.ItemsSource = Inputs;
 
-            Thread inputThread = new Thread(InputSender)
+            Thread inputThread = new(InputSender)
             {
                 IsBackground = true,
                 Priority = ThreadPriority.BelowNormal
@@ -136,7 +135,7 @@ namespace Auto_Clicker_GUI
                     {
                         Dispatcher.BeginInvoke((Action)(() =>
                         {
-                            Inputs.Add(new InputData(vKey));
+                            Inputs.Add(new(vKey));
 
                             RecordedKeysBox.Items.Refresh();
                         }), DispatcherPriority.Background);
@@ -150,7 +149,7 @@ namespace Auto_Clicker_GUI
                 }
                 else if (vKey == StartKey)
                 {
-                    Dispatcher.Invoke(() => StartSendingButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)), DispatcherPriority.Render);
+                    Dispatcher.Invoke(() => StartSendingButton.RaiseEvent(new(Button.ClickEvent)), DispatcherPriority.Render);
                 }
             }
         }
@@ -238,9 +237,9 @@ namespace Auto_Clicker_GUI
             }
             else if (!Recording)
             {
-                Thread textWindowThread = new Thread(() =>
+                Thread textWindowThread = new(() =>
                 {
-                    TextWindow = new AddTextWindow(AddedTextEvent);
+                    TextWindow = new(AddedTextEvent);
 
                     TextWindow.Show();
 
@@ -287,9 +286,9 @@ namespace Auto_Clicker_GUI
 
                 if (index >= 0 && _index != index)
                 {
-                    InputUpdate update = new InputUpdate(Inputs[index]);
+                    InputUpdate update = new(Inputs[index]);
 
-                    InputUpdate _update = new InputUpdate(Inputs[_index]);
+                    InputUpdate _update = new(Inputs[_index]);
 
                     Inputs[_index].Update(update);
 

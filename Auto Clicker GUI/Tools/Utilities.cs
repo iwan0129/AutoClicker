@@ -1,11 +1,8 @@
 ﻿using Auto_Clicker_GUI.Data;
 using System;
 using System.Collections.Generic;
-using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Threading;
 
 namespace Auto_Clicker_GUI.Tools
 {
@@ -32,7 +29,7 @@ namespace Auto_Clicker_GUI.Tools
 
         public static IEnumerable<InputData> ParseToInputData(this string str)
         {
-            List<InputData> inputs = new List<InputData>();
+            List<InputData> inputs = new();
 
             for (int offset = 0; offset < str.Length; offset++)
             {
@@ -62,13 +59,13 @@ namespace Auto_Clicker_GUI.Tools
 
                 if (extraKey == 0)
                 {
-                    inputs.Add(new InputData(vKey));
+                    inputs.Add(new(vKey));
                 }
                 else
                 {
-                    inputs.Add(new InputData(extraKey));
+                    inputs.Add(new(extraKey));
 
-                    inputs.Add(new InputData(vKey));
+                    inputs.Add(new(vKey));
                 }
             }
 

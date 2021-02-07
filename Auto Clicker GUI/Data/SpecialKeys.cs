@@ -1,5 +1,4 @@
-﻿using Converters;
-using System.Collections;
+﻿using System.Collections;
 
 namespace Auto_Clicker_GUI.Data
 {
@@ -37,7 +36,7 @@ namespace Auto_Clicker_GUI.Data
         public const int VK_Insert = 0x2D;
         public const int VK_Delete = 0x2E;
 
-        public static readonly Hashtable SpecialKeyTable = new Hashtable()
+        public static readonly Hashtable SpecialKeyTable = new()
         {
             { VK_F1, "F1" },
             { VK_F2, "F2" },
@@ -74,16 +73,11 @@ namespace Auto_Clicker_GUI.Data
 
         public static bool IsMouseButton(int vKey)
         {
-            switch (vKey)
+            return vKey switch
             {
-                case VK_LMB:
-                case VK_MMB:
-                case VK_RMB:
-                    return true;
-
-                default:
-                    return false;
-            }
+                VK_LMB or VK_MMB or VK_RMB => true,
+                _ => false,
+            };
         }
 
         public static bool IsSpecialKey(int vKey)

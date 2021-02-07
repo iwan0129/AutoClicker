@@ -41,7 +41,7 @@ namespace Auto_Clicker_GUI.Tools
                     : KeyState.None) != KeyState.None;
             }
 
-            Short _key = new Short();
+            Short _key = new();
 
             while (Running)
             {
@@ -87,7 +87,7 @@ namespace Auto_Clicker_GUI.Tools
             {
                 Running = true;
 
-                Thread logger = new Thread(Logger)
+                Thread logger = new(Logger)
                 {
                     IsBackground = true,
                     Priority = ThreadPriority.Lowest

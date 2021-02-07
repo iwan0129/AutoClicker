@@ -9,7 +9,7 @@
     Title="Add Text"
     Width="601.554"
     Height="289.373"
-    Background="#FF322F2F"
+    Background="#FF272525"
     Closing="AddTextWin_Closing"
     Foreground="White"
     ResizeMode="NoResize"
@@ -41,7 +41,7 @@
             VerticalAlignment="Top"
             Click="AddTextButton_Click"
             Content="Add Text"
-            FontSize="24" />
+            FontSize="24" Foreground="White" Background="#FF3A3737" />
 
     </Grid>
 
