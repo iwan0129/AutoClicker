@@ -18,7 +18,7 @@
   </a>
   -->
   
-  <h3 align="center">GTA5 Empty Session Maker</h3>
+  <h3 align="center">Auto Clicker GUI</h3>
 
   <p align="center">
     Program That Simulates Input
@@ -54,12 +54,14 @@
 ![Screenshot]
 
 ### Built With
+C# 9.0<br>
 .NET Framework 4.5
 
 ## Getting Started
 
 ### Prerequisites
-.NET Framework 4.5 or Higher
+* .NET 5
+* .NET Framework 4.5 or Higher
 
 ### Installation
 
