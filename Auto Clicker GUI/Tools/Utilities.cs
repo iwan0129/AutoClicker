@@ -1,6 +1,7 @@
 ﻿using Auto_Clicker_GUI.Data;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -77,6 +78,11 @@ namespace Auto_Clicker_GUI.Tools
             int length = dataGrid.SelectedItems.Count;
 
             return (T)dataGrid.SelectedItems[length > 1 ? length - 1 : length];
+        }
+
+        public static bool EqualsOneOf<T>(this T obj, params T[] objects)
+        {
+            return objects.Contains(obj);
         }
     }
 }

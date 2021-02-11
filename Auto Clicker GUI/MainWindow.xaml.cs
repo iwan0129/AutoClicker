@@ -129,7 +129,7 @@ namespace Auto_Clicker_GUI
         {
             if (keyState == KeyState.Pressed)
             {
-                if ((Recording || CapturingHotkey) && vKey != 160)
+                if ((Recording || CapturingHotkey) && !vKey.EqualsOneOf(160, 162, 164))
                 {
                     if (!CapturingHotkey)
                     {
