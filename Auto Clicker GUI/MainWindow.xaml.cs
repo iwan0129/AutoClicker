@@ -1,5 +1,6 @@
 ﻿using Auto_Clicker_GUI.Data;
 using Auto_Clicker_GUI.Tools;
+using Auto_Clicker_GUI.Utilities;
 using Auto_Clicker_GUI.Windows;
 using System;
 using System.Collections.Generic;

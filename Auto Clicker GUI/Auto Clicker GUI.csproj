@@ -58,7 +58,9 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="Converters\Short.cs" />
-    <Compile Include="Tools\Utilities.cs" />
+    <Compile Include="Utilities\ArrayUtilities.cs" />
+    <Compile Include="Utilities\InputUtilities.cs" />
+    <Compile Include="Utilities\Extensions.cs" />
     <Compile Include="Windows\AddTextWindow.xaml.cs">
       <DependentUpon>AddTextWindow.xaml</DependentUpon>
     </Compile>
