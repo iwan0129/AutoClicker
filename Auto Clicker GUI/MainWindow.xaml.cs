@@ -21,9 +21,9 @@ namespace Auto_Clicker_GUI
 
         private readonly List<InputData> Inputs = new();
 
-        private readonly bool Running = true;
+        private bool running = true;
 
-        private AddTextWindow TextWindow;
+        private AddTextWindow textWindow;
 
         private int StartKey { get; set; }
 
@@ -83,7 +83,7 @@ namespace Auto_Clicker_GUI
 
         private void InputSender()
         {
-            while (Running)
+            while (running)
             {
                 if (Sending)
                 {
@@ -232,17 +232,17 @@ namespace Auto_Clicker_GUI
 
         private void AddTextButton_Click(object sender, RoutedEventArgs e)
         {
-            if ((TextWindow?.Handle ?? IntPtr.Zero) != IntPtr.Zero)
+            if ((textWindow?.Handle ?? IntPtr.Zero) != IntPtr.Zero)
             {
-                NativeMethods.SetForegroundWindow(TextWindow.Handle);
+                NativeMethods.SetForegroundWindow(textWindow.Handle);
             }
             else if (!Recording)
             {
                 Thread textWindowThread = new(() =>
                 {
-                    TextWindow = new(AddedTextEvent);
+                    textWindow = new(AddedTextEvent);
 
-                    TextWindow.Show();
+                    textWindow.Show();
 
                     Dispatcher.Run();
                 })
@@ -305,6 +305,11 @@ namespace Auto_Clicker_GUI
             }
 
             RecordedKeysBox.Focus();
+        }
+
+        private void MainWin_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            running = false;
         }
     }
 }

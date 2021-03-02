@@ -15,7 +15,7 @@ namespace Auto_Clicker_GUI.Tools
 
     internal class KeyLogger : IDisposable
     {
-        private bool Disposed;
+        private bool disposed;
 
         public event OnKeyPress OnKeyPressEvent;
 
@@ -61,13 +61,13 @@ namespace Auto_Clicker_GUI.Tools
 
         protected virtual void Dispose(bool disposing)
         {
-            if (!Disposed)
+            if (!disposed)
             {
                 OnKeyPressEvent = null;
 
                 if (disposing)
                 {
-                    Disposed = true;
+                    disposed = true;
 
                     Running = false;
                 }

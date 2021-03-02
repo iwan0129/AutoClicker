@@ -9,9 +9,9 @@ namespace Auto_Clicker_GUI.Windows
 
     public partial class AddTextWindow : Window, IDisposable
     {
-        private bool Disposed;
+        private bool disposed;
 
-        private AddTextDelegate TextDelegate;
+        private AddTextDelegate textDelegate;
 
         public IntPtr Handle { get; private set; }
 
@@ -21,7 +21,7 @@ namespace Auto_Clicker_GUI.Windows
 
             Handle = new WindowInteropHelper(GetWindow(this)).EnsureHandle();
 
-            TextDelegate = textDelegate;
+            this.textDelegate = textDelegate;
         }
 
         ~AddTextWindow()
@@ -38,9 +38,9 @@ namespace Auto_Clicker_GUI.Windows
 
         protected virtual void Dispose(bool disposing)
         {
-            if (!Disposed)
+            if (!disposed)
             {
-                Disposed = true;
+                disposed = true;
 
                 if (disposing)
                 {
@@ -49,7 +49,7 @@ namespace Auto_Clicker_GUI.Windows
 
                 Handle = IntPtr.Zero;
 
-                TextDelegate = null;
+                textDelegate = null;
             }
         }
 
@@ -64,7 +64,7 @@ namespace Auto_Clicker_GUI.Windows
         {
             if (!string.IsNullOrEmpty(TxtBox.Text))
             {
-                TextDelegate?.BeginInvoke(this, TxtBox.Text, null, null);
+                textDelegate?.BeginInvoke(this, TxtBox.Text, null, null);
 
                 Close();
             }
