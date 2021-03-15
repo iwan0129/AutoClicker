@@ -87,28 +87,18 @@ namespace Auto_Clicker_GUI.Data
 
         public static bool IsSpecialKey(int vKey, out string formattedKey)
         {
-            if (SpecialKeyTable.ContainsKey(vKey))
-            {
-                formattedKey = (string)SpecialKeyTable[vKey];
+            formattedKey = SpecialKeyTable.ContainsKey(vKey)
+                ? (string)SpecialKeyTable[vKey]
+                : null;
 
-                return true;
-            }
-            else
-            {
-                formattedKey = null;
-
-                return false;
-            }
+            return formattedKey != null;
         }
 
         public static string GetFormattedKey(int vKey)
         {
-            if (SpecialKeyTable.ContainsKey(vKey))
-            {
-                return (string)SpecialKeyTable[vKey];
-            }
-
-            return null;
+            return SpecialKeyTable.ContainsKey(vKey)
+                ? (string)SpecialKeyTable[vKey]
+                : null;
         }
     }
 }

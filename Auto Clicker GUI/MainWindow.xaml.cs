@@ -100,18 +100,9 @@ namespace Auto_Clicker_GUI
                             break;
                         }
 
-                        if (input.IsSpecialKey() && offset < length)
+                        if (input.IsSpecialKey() && offset < length && !inputs[offset + 1].IsSpecialKey())
                         {
-                            if (inputs[offset + 1].IsSpecialKey() && offset < length - 1)
-                            {
-                                input.Send();
-
-                                inputs[++offset].SendCombined(inputs[++offset]);
-                            }
-                            else
-                            {
-                                input.SendCombined(inputs[++offset]);
-                            }
+                            input.SendCombined(inputs[++offset]);
                         }
                         else
                         {
@@ -166,14 +157,18 @@ namespace Auto_Clicker_GUI
                 RecordedKeysBox.Items.Refresh();
             }
 
-            StartRecordButton.Content = Recording ? "Stop Recording" : "Start Recording";
+            StartRecordButton.Content = Recording 
+                ? "Stop Recording" 
+                : "Start Recording";
         }
 
         private void StartSendingButton_Click(object sender, RoutedEventArgs e)
         {
             Sending = !Sending;
 
-            StartSendingButton.Content = Sending ? "Stop Sending" : "Start Sending";
+            StartSendingButton.Content = Sending 
+                ? "Stop Sending" 
+                : "Start Sending";
         }
 
         private void InputDelayBox_TextChanged(object sender, TextChangedEventArgs e)

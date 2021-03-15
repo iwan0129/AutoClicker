@@ -35,16 +35,12 @@ namespace Auto_Clicker_GUI.Utilities
                     vKey = c;
                 }
 
-                if (extraKey == 0)
-                {
-                    inputs.Add(new(vKey));
-                }
-                else
+                if (extraKey != 0)
                 {
                     inputs.Add(new(extraKey));
-
-                    inputs.Add(new(vKey));
                 }
+
+                inputs.Add(new(vKey));
             }
 
             return inputs;

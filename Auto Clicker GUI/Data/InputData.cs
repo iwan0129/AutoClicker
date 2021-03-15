@@ -53,7 +53,9 @@ namespace Auto_Clicker_GUI.Data
 
         public InputData(int vKey)
         {
-            _Name = SpecialKeys.IsSpecialKey(vKey, out string formattedKey) ? formattedKey : ((char)vKey).ToString();
+            _Name = SpecialKeys.IsSpecialKey(vKey, out string formattedKey)
+                ? formattedKey
+                : ((char)vKey).ToString();
 
             Value = vKey;
 
