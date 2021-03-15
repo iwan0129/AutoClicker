@@ -4,7 +4,7 @@
 
         <Style.Setters>
 
-            <Setter Property="Foreground" Value="#FFCCCCCC" />
+            <Setter Property="Foreground" Value="#CCCCCC" />
 
             <Setter Property="Background" Value="{Binding Background, IsAsync=True, Source={RelativeSource Self}}" />
 
@@ -20,7 +20,9 @@
 
             <Trigger Property="IsSelected" Value="True">
 
-                <Setter Property="BorderBrush" Value="White" />
+                <Setter Property="BorderBrush" Value="Black" />
+
+                <Setter Property="Background" Value="#0E5BC4" />
 
                 <Setter Property="Foreground" Value="#EAEAEA" />
 
@@ -30,7 +32,7 @@
 
     </Style>
 
-    <Style x:Key="ColumnHeaderStyle" TargetType="DataGridColumnHeader">
+    <Style x:Key="ColumnHeaderStyle" TargetType="{x:Type DataGridColumnHeader}">
 
         <Style.Setters>
 
@@ -51,11 +53,21 @@
     <Style
         x:Key="RightColumnHeaderStyle"
         BasedOn="{StaticResource ColumnHeaderStyle}"
-        TargetType="DataGridColumnHeader">
+        TargetType="{x:Type DataGridColumnHeader}">
 
         <Style.Setters>
 
             <Setter Property="HorizontalContentAlignment" Value="Right" />
+
+        </Style.Setters>
+
+    </Style>
+
+    <Style x:Key="RightElementStyle" TargetType="{x:Type FrameworkElement}">
+
+        <Style.Setters>
+
+            <Setter Property="HorizontalAlignment" Value="Right" />
 
         </Style.Setters>
 
@@ -69,6 +81,16 @@
         <Style.Setters>
 
             <Setter Property="HorizontalContentAlignment" Value="Center" />
+
+        </Style.Setters>
+
+    </Style>
+
+    <Style x:Key="CenterElementStyle" TargetType="{x:Type FrameworkElement}">
+
+        <Style.Setters>
+
+            <Setter Property="HorizontalAlignment" Value="Center" />
 
         </Style.Setters>
 
