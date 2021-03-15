@@ -7,23 +7,24 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     x:Name="MainWin"
     Title="Auto Clicker GUI"
-    Width="678.5"
-    Height="450"
-    MinWidth="678.5"
-    MinHeight="450"
+    Width="700"
+    Height="500"
+    MinWidth="700"
+    MinHeight="500"
     Background="#272525"
+    Closing="MainWin_Closing"
     Foreground="White"
     SnapsToDevicePixels="True"
     WindowStyle="ThreeDBorderWindow"
-    mc:Ignorable="d" Closing="MainWin_Closing">
+    mc:Ignorable="d">
 
     <Grid>
 
         <Grid.RowDefinitions>
 
-            <RowDefinition Height="0*" />
+            <RowDefinition Height="36*" />
 
-            <RowDefinition />
+            <RowDefinition Height="383*" />
 
             <RowDefinition Height="0*" />
 
@@ -45,7 +46,6 @@
             x:Name="RecordedKeysBox"
             Grid.Row="1"
             Grid.Column="1"
-            Margin="0,36,0,0"
             HorizontalContentAlignment="Center"
             AutoGenerateColumns="False"
             Background="#272525"
@@ -112,9 +112,9 @@
             x:Name="StartRecordButton"
             Grid.Row="1"
             Grid.Column="2"
-            Width="221"
+            Width="275"
             Height="54"
-            Margin="10,42,0,0"
+            Margin="10,0,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             Background="#3A3737"
@@ -128,9 +128,9 @@
             x:Name="ClearKeysButton"
             Grid.Row="1"
             Grid.Column="2"
-            Width="221"
+            Width="275"
             Height="54"
-            Margin="10,106,0,0"
+            Margin="10,66,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             Background="#3A3737"
@@ -144,9 +144,9 @@
             x:Name="StartSendingButton"
             Grid.Row="1"
             Grid.Column="2"
-            Width="221"
+            Width="275"
             Height="54"
-            Margin="10,170,0,0"
+            Margin="10,132,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             Background="#3A3737"
@@ -158,18 +158,26 @@
 
         <Menu
             x:Name="OptionsMenu"
-            Grid.Row="1"
+            Grid.Row="0"
             Grid.Column="0"
             Grid.ColumnSpan="3"
             Height="35"
             VerticalAlignment="Top"
+            Background="{x:Null}"
             FontSize="24">
 
-            <MenuItem x:Name="SettingsMenu" Header="Settings">
+            <MenuItem
+                x:Name="SettingsMenu"
+                Height="35"
+                Foreground="White"
+                Header="Settings">
 
-                <TextBlock Text="Input Delay" />
+                <TextBlock Foreground="Black" Text="Input Delay" />
 
-                <TextBlock FontSize="22" Text="(In miliseconds)" />
+                <TextBlock
+                    FontSize="22"
+                    Foreground="Black"
+                    Text="(In miliseconds)" />
 
                 <TextBox
                     x:Name="InputDelayBox"
@@ -184,10 +192,11 @@
 
             <MenuItem
                 x:Name="HotkeysMenu"
+                Foreground="White"
                 Header="Hotkeys"
                 PreviewKeyDown="HotkeysMenu_PreviewKeyDown">
 
-                <TextBlock Text="Start Key" />
+                <TextBlock Foreground="Black" Text="Start Key" />
 
                 <TextBox
                     x:Name="StartKeyBox"
