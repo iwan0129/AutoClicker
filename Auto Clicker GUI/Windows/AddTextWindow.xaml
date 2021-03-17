@@ -7,8 +7,8 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     x:Name="AddTextWin"
     Title="Add Text"
-    Width="601.554"
-    Height="289.373"
+    Width="620"
+    Height="300"
     Background="#FF272525"
     Closing="AddTextWin_Closing"
     Foreground="White"
@@ -19,29 +19,52 @@
 
     <Grid>
 
+        <Grid.RowDefinitions>
+
+            <RowDefinition Height="0*" />
+
+            <RowDefinition Height="81*" />
+
+            <RowDefinition Height="49*" />
+
+            <RowDefinition Height="0*" />
+
+        </Grid.RowDefinitions>
+
+        <Grid.ColumnDefinitions>
+
+            <ColumnDefinition Width="0*" />
+
+            <ColumnDefinition />
+
+            <ColumnDefinition Width="0*" />
+
+        </Grid.ColumnDefinitions>
+
         <TextBox
             x:Name="TxtBox"
-            Width="584"
-            Height="155"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
+            Grid.Row="1"
+            Grid.Column="1"
             Background="{x:Null}"
             CaretBrush="White"
             FontSize="24"
             Foreground="White"
-            Text=""
             TextWrapping="Wrap" />
 
         <Button
             x:Name="AddTextButton"
+            Grid.Row="2"
+            Grid.Column="1"
             Width="174"
             Height="50"
-            Margin="192,174,0,0"
+            Margin="216,16,0,0"
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
+            Background="#FF3A3737"
             Click="AddTextButton_Click"
             Content="Add Text"
-            FontSize="24" Foreground="White" Background="#FF3A3737" />
+            FontSize="24"
+            Foreground="White" />
 
     </Grid>
 
