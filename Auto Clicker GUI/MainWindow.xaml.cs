@@ -43,7 +43,7 @@ namespace Auto_Clicker_GUI
 
             KeyLogger.Start();
 
-            RecordedKeysBox.ItemsSource = Inputs;
+            RecordedKeysBox.DataContext = Inputs;
 
             Thread inputThread = new(InputSender)
             {
