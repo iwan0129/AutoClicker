@@ -157,8 +157,8 @@ namespace Auto_Clicker_GUI
                 RecordedKeysBox.Items.Refresh();
             }
 
-            StartRecordButton.Content = Recording 
-                ? "Stop Recording" 
+            StartRecordButton.Content = Recording
+                ? "Stop Recording"
                 : "Start Recording";
         }
 
@@ -166,8 +166,8 @@ namespace Auto_Clicker_GUI
         {
             Sending = !Sending;
 
-            StartSendingButton.Content = Sending 
-                ? "Stop Sending" 
+            StartSendingButton.Content = Sending
+                ? "Stop Sending"
                 : "Start Sending";
         }
 
