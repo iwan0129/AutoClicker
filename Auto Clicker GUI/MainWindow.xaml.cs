@@ -4,6 +4,7 @@ using Auto_Clicker_GUI.Utilities;
 using Auto_Clicker_GUI.Windows;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
@@ -302,7 +303,7 @@ namespace Auto_Clicker_GUI
             RecordedKeysBox.Focus();
         }
 
-        private void MainWin_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        private void MainWin_Closing(object sender, CancelEventArgs e)
         {
             running = false;
         }

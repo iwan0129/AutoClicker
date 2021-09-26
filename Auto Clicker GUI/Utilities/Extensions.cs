@@ -8,11 +8,11 @@ namespace Auto_Clicker_GUI.Utilities
     {
         public static char ToChar(this Key key)
         {
-            if (key >= Key.A && key <= Key.Z)
+            if (key is >= Key.A and <= Key.Z)
             {
                 return (char)('a' + (key - Key.A));
             }
-            else if (key >= Key.D0 && key <= Key.D9)
+            else if (key is >= Key.D0 and <= Key.D9)
             {
                 return (char)('0' + (key - Key.D0));
             }
