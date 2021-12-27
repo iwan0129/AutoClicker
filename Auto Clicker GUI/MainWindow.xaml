@@ -72,7 +72,7 @@
                 <DataGridTextColumn
                     Width="*"
                     MinWidth="300"
-                    Binding="{Binding Name, IsAsync=True, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}">
+                    Binding="{Binding Name, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}">
 
                     <DataGridTextColumn.ElementStyle>
 

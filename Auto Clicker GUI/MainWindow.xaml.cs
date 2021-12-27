@@ -3,8 +3,8 @@ using Auto_Clicker_GUI.Tools;
 using Auto_Clicker_GUI.Utilities;
 using Auto_Clicker_GUI.Windows;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
@@ -20,7 +20,7 @@ namespace Auto_Clicker_GUI
     {
         private readonly KeyLogger KeyLogger = new();
 
-        private readonly List<InputData> Inputs = new();
+        private readonly InputList Inputs = new();
 
         private bool running = true;
 
@@ -44,7 +44,7 @@ namespace Auto_Clicker_GUI
 
             KeyLogger.Start();
 
-            RecordedKeysBox.DataContext = Inputs;
+            RecordedKeysBox.ItemsSource = Inputs;
 
             Thread inputThread = new(InputSender)
             {
@@ -131,7 +131,7 @@ namespace Auto_Clicker_GUI
                             Inputs.Add(new(vKey));
 
                             RecordedKeysBox.Items.Refresh();
-                        }), DispatcherPriority.Background);
+                        }));
                     }
                     else if (!SpecialKeys.IsMouseButton(vKey))
                     {
@@ -151,7 +151,7 @@ namespace Auto_Clicker_GUI
         {
             Recording = !Recording;
 
-            if (!Recording && Inputs[Inputs.Count - 1].Value == SpecialKeys.VK_LMB)
+            if (!Recording && Inputs[Inputs.Count - 1].VKey == SpecialKeys.VK_LMB)
             {
                 Inputs.RemoveAt(Inputs.Count - 1);
 
@@ -182,10 +182,24 @@ namespace Auto_Clicker_GUI
 
         private void InputDelayBox_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (!char.IsNumber(e.Key.ToChar()) && e.Key != Key.Back)
-            {
-                e.Handled = true;
-            }
+            e.Handled = !char.IsNumber(e.Key.ToChar())
+                && e.Key is not (Key.Back
+                or Key.Left
+                or Key.Right
+                or Key.V
+                or Key.A
+                or Key.C
+                or Key.NumPad0
+                or Key.NumPad1
+                or Key.NumPad2
+                or Key.NumPad3
+                or Key.NumPad4
+                or Key.NumPad5
+                or Key.NumPad6
+                or Key.NumPad7
+                or Key.NumPad8
+                or Key.NumPad9)
+                && Keyboard.Modifiers != ModifierKeys.Control;
         }
 
         private void InputDelayBox_LostFocus(object sender, RoutedEventArgs e)
@@ -283,13 +297,9 @@ namespace Auto_Clicker_GUI
 
                 if (index >= 0 && _index != index)
                 {
-                    InputUpdate update = new(Inputs[index]);
+                    Inputs.Swap(index, _index);
 
-                    InputUpdate _update = new(Inputs[_index]);
-
-                    Inputs[_index].Update(update);
-
-                    Inputs[index].Update(_update);
+                    RecordedKeysBox.Items.Refresh();
 
                     RecordedKeysBox.SelectedIndex = _index;
                 }

@@ -9,37 +9,19 @@ namespace Auto_Clicker_GUI.Data
         Keyboard = 1
     }
 
-    internal struct InputUpdate
-    {
-        public string Name;
-
-        public int Value;
-
-        public INPUT[] Input;
-
-        public InputUpdate(InputData inputData)
-        {
-            Value = inputData.Value;
-
-            Name = inputData.Name;
-
-            Input = inputData.Input;
-        }
-    }
-
     internal class InputData : IDisposable, INotifyPropertyChanged
     {
-        private readonly DataType Type;
-
         private string _Name;
 
         private bool Disposed;
 
         public event PropertyChangedEventHandler PropertyChanged;
 
-        public int Value { get; private set; }
+        public int VKey { get; private set; }
 
         public INPUT[] Input { get; private set; }
+
+        public DataType Type { get; private set; }
 
         public string Name
         {
@@ -57,7 +39,7 @@ namespace Auto_Clicker_GUI.Data
                 ? formattedKey
                 : ((char)vKey).ToString();
 
-            Value = vKey;
+            VKey = vKey;
 
             Type = vKey switch
             {
@@ -119,17 +101,6 @@ namespace Auto_Clicker_GUI.Data
             Dispose(false);
         }
 
-        public void Update(InputUpdate update)
-        {
-            _Name = update.Name;
-
-            Value = update.Value;
-
-            Input = update.Input;
-
-            PropertyChanged?.Invoke(this, new("Name"));
-        }
-
         public bool IsSpecialKey()
         {
             return SpecialKeys.IsSpecialKey(Input[0].Data.Keyboard.Vk);
@@ -166,7 +137,7 @@ namespace Auto_Clicker_GUI.Data
 
                 Input = null;
 
-                Value = 0;
+                VKey = 0;
 
                 Name = null;
             }
