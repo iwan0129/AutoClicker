@@ -11,7 +11,7 @@ namespace Auto_Clicker_GUI.Data
 
     internal class InputData : IDisposable, INotifyPropertyChanged
     {
-        private string _Name;
+        private readonly string _Name;
 
         private bool Disposed;
 
@@ -47,50 +47,70 @@ namespace Auto_Clicker_GUI.Data
                 _ => DataType.Keyboard,
             };
 
-            Input = new INPUT[]
-            {
-                new((uint)Type),
-                new((uint)Type)
-            };
-
             switch (Type)
             {
                 case DataType.Mouse:
 
-                    switch (vKey)
+                    uint flags = vKey switch
                     {
-                        case SpecialKeys.VK_LMB:
+                        SpecialKeys.VK_LMB => MOUSEEVENTF.LEFTDOWN,
+                        SpecialKeys.VK_MMB => MOUSEEVENTF.MIDDLEDOWN,
+                        SpecialKeys.VK_RMB => MOUSEEVENTF.RIGHTDOWN,
+                        _ => throw new Exception("Invalid mouse button")
+                    };
 
-                            Input[0].Data.Mouse.Flags = MOUSEEVENTF.LEFTDOWN;
-
-                            Input[1].Data.Mouse.Flags = MOUSEEVENTF.LEFTUP;
-
-                            break;
-
-                        case SpecialKeys.VK_MMB:
-
-                            Input[0].Data.Mouse.Flags = MOUSEEVENTF.MIDDLEDOWN;
-
-                            Input[1].Data.Mouse.Flags = MOUSEEVENTF.MIDDLEUP;
-
-                            break;
-
-                        case SpecialKeys.VK_RMB:
-
-                            Input[0].Data.Mouse.Flags = MOUSEEVENTF.RIGHTDOWN;
-
-                            Input[1].Data.Mouse.Flags = MOUSEEVENTF.RIGHTUP;
-
-                            break;
-                    }
+                    Input = new INPUT[]
+                    {
+                        new(0)
+                        {
+                            Data =
+                            {
+                                Mouse =
+                                {
+                                    Flags = flags
+                                }
+                            }
+                        },
+                        new(0)
+                        {
+                            Data =
+                            {
+                                Mouse =
+                                {
+                                    Flags = flags * 2
+                                }
+                            }
+                        }
+                    };
 
                     break;
 
                 case DataType.Keyboard:
 
-                    Input[1].Data.Keyboard.Flags = KEYEVENTF.KEYUP;
-
-                    Input[0].Data.Keyboard.Vk = Input[1].Data.Keyboard.Vk = (short)vKey;
+                    Input = new INPUT[]
+                    {
+                        new(1)
+                        {
+                            Data =
+                            {
+                                Keyboard =
+                                {
+                                    Vk = (short)vKey
+                                }
+                            }
+                        },
+                        new(1)
+                        {
+                            Data =
+                            {
+                                Keyboard =
+                                {
+                                    Vk = (short)vKey,
+                                    Flags = KEYEVENTF.KEYUP
+                                }
+                            }
+                        }
+                    };
 
                     break;
             }
@@ -106,9 +126,9 @@ namespace Auto_Clicker_GUI.Data
             return SpecialKeys.IsSpecialKey(Input[0].Data.Keyboard.Vk);
         }
 
-        public void Send()
+        public bool Send()
         {
-            NativeMethods.SendInput(Input.Length, Input, INPUT.Size);
+            return Input != null && NativeMethods.SendInput(Input.Length, Input, INPUT.Size) > 0;
         }
 
         public void SendCombined(InputData inputData)

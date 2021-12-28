@@ -128,9 +128,16 @@ namespace Auto_Clicker_GUI
                     {
                         Dispatcher.BeginInvoke((Action)(() =>
                         {
-                            Inputs.Add(new(vKey));
+                            try
+                            {
+                                Inputs.Add(new(vKey));
 
-                            RecordedKeysBox.Items.Refresh();
+                                RecordedKeysBox.Items.Refresh();
+                            }
+                            catch
+                            {
+
+                            }
                         }));
                     }
                     else if (!SpecialKeys.IsMouseButton(vKey))
