@@ -5,7 +5,7 @@ namespace Auto_Clicker_GUI.Data
 {
     internal class InputList : IList<InputData>
     {
-        private List<InputData> list = new();
+        private readonly List<InputData> list = new();
 
         public InputData this[int index]
         {
@@ -75,11 +75,7 @@ namespace Auto_Clicker_GUI.Data
         /// <param name="secondIndex">Second item's index</param>
         public void Swap(int firstIndex, int secondIndex)
         {
-            InputData oldValue = list[firstIndex];
-
-            list[firstIndex] = list[secondIndex];
-
-            list[secondIndex] = oldValue;
+            (list[secondIndex], list[firstIndex]) = (list[firstIndex], list[secondIndex]);
         }
     }
 }

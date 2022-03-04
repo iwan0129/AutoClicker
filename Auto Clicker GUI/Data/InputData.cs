@@ -128,10 +128,10 @@ namespace Auto_Clicker_GUI.Data
 
         public bool Send()
         {
-            return Input != null && NativeMethods.SendInput(Input.Length, Input, INPUT.Size) > 0;
+            return NativeMethods.SendInput(Input.Length, Input, INPUT.Size) == Input.Length;
         }
 
-        public void SendCombined(InputData inputData)
+        public bool SendCombined(InputData inputData)
         {
             INPUT[] combinedInput =
             {
@@ -141,7 +141,7 @@ namespace Auto_Clicker_GUI.Data
                 Input[1]
             };
 
-            NativeMethods.SendInput(combinedInput.Length, combinedInput, INPUT.Size);
+            return NativeMethods.SendInput(combinedInput.Length, combinedInput, INPUT.Size) == combinedInput.Length;
         }
 
         protected virtual void Dispose(bool disposing)

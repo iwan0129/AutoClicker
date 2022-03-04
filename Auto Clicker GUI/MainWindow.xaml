@@ -174,19 +174,32 @@
 
                 <TextBlock Foreground="Black" Text="Input Delay" />
 
-                <TextBlock
-                    FontSize="22"
-                    Foreground="Black"
-                    Text="(In miliseconds)" />
+                <StackPanel
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    Orientation="Horizontal">
+                    <TextBox
+                        x:Name="InputDelayBox"
+                        Width="130"
+                        HorizontalContentAlignment="Center"
+                        LostFocus="InputDelayBox_LostFocus"
+                        PreviewKeyDown="InputDelayBox_PreviewKeyDown"
+                        Text="300"
+                        TextChanged="InputDelayBox_TextChanged" />
 
-                <TextBox
-                    x:Name="InputDelayBox"
-                    Width="130"
-                    HorizontalContentAlignment="Center"
-                    LostFocus="InputDelayBox_LostFocus"
-                    PreviewKeyDown="InputDelayBox_PreviewKeyDown"
-                    Text="300"
-                    TextChanged="InputDelayBox_TextChanged" />
+                    <ComboBox
+                        Name="DelayTypeBox"
+                        Width="80"
+                        FontSize="20px"
+                        Foreground="Black"
+                        SelectedIndex="0" SelectionChanged="DelayTypeBox_SelectionChanged">
+                        <ComboBoxItem Content="ms" />
+                        <ComboBoxItem Content="s" />
+                        <ComboBoxItem Content="min" />
+                        <ComboBoxItem Content="hr" />
+                    </ComboBox>
+
+                </StackPanel>
 
             </MenuItem>
 

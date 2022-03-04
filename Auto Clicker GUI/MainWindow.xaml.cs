@@ -110,7 +110,15 @@ namespace Auto_Clicker_GUI
                             input.Send();
                         }
 
-                        Thread.Sleep(InputDelay);
+                        for (int i = 0; i < InputDelay; i++)
+                        {
+                            if (!Sending)
+                            {
+                                break;
+                            }
+
+                            Thread.Sleep(1);
+                        }
                     }
                 }
 
@@ -183,7 +191,15 @@ namespace Auto_Clicker_GUI
         {
             if (!string.IsNullOrEmpty(InputDelayBox.Text))
             {
-                InputDelay = int.Parse(InputDelayBox.Text);
+                int delay = int.Parse(InputDelayBox.Text);
+
+                InputDelay = (DelayTypeBox?.SelectedIndex ?? 0) switch
+                {
+                    1 => delay * 1000,
+                    2 => delay * 60000,
+                    3 => delay * 3600000,
+                    _ => delay
+                };
             }
         }
 
@@ -323,6 +339,17 @@ namespace Auto_Clicker_GUI
         private void MainWin_Closing(object sender, CancelEventArgs e)
         {
             running = false;
+        }
+
+        private void DelayTypeBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            InputDelay = (DelayTypeBox?.SelectedIndex ?? 0) switch
+            {
+                1 => InputDelay * 1000,
+                2 => InputDelay * 60000,
+                3 => InputDelay * 3600000,
+                _ => InputDelay
+            };
         }
     }
 }
