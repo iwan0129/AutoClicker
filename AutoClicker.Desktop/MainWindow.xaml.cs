@@ -89,6 +89,11 @@ public partial class MainWindow : Window
             Visible = true,
         };
         trayIcon.DoubleClick += OnTrayIconDoubleClick;
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
 
         windowSource = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
         windowSource?.AddHook(ProcessWindowMessage);
