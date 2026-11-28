@@ -39,7 +39,9 @@ internal static class InputUtilities
 
             if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))
             {
-                inputs.Add(new InputData(c));
+                // Windows virtual key codes for letters are always uppercase (0x41-0x5A).
+                // Lowercase ASCII codes (0x61-0x7A) collide with F-key codes (0x70-0x7B).
+                inputs.Add(new InputData(char.ToUpperInvariant(c)));
 
                 continue;
             }

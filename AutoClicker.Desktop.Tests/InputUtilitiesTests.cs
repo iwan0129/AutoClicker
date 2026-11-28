@@ -7,12 +7,12 @@ namespace AutoClicker.Desktop.Tests;
 public class InputUtilitiesTests
 {
     [TestMethod]
-    public void ParseToInputData_LowercaseLetter_ProducesLetterOnly()
+    public void ParseToInputData_LowercaseLetter_ProducesUppercaseVKey()
     {
         InputData[] inputs = InputUtilities.ParseToInputData("a");
 
         Assert.AreEqual(1, inputs.Length);
-        Assert.AreEqual(0x61, inputs[0].VKey);
+        Assert.AreEqual(0x41, inputs[0].VKey);
     }
 
     [TestMethod]
