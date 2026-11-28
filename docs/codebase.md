@@ -141,6 +141,10 @@ To publish a single-file Windows x64 executable:
 dotnet publish AutoClicker.Desktop\AutoClicker.Desktop.csproj --configuration Release
 ```
 
+## Settings persistence
+
+`AppSettingsService` (in `Services/Settings/`) loads and saves the user profile as JSON at `%LOCALAPPDATA%\AutoClicker\settings.json`. The `AutoClickerSettings` model holds `InputDelay`, `RepeatCount`, `JitterPercent`, `StartKey`, and the recorded `Inputs` list. Saves are atomic (temp file + rename) and gated by a `SemaphoreSlim`. `AutoClickerService` loads the profile in its constructor and calls `SaveSettings()` after every state change.
+
 ## Extension points
 
 - Add a new special key by adding its virtual-key constant and a display-name entry to `SpecialKeys`; the classification, display, and (for single characters) text-parsing paths pick it up automatically.
@@ -151,6 +155,5 @@ dotnet publish AutoClicker.Desktop\AutoClicker.Desktop.csproj --configuration Re
 
 ## Current product limitations
 
-- Settings and recorded sequences are not persisted across runs.
 - Mouse clicks are replayed in place; there is no cursor movement or coordinate targeting.
 - There is no saved-profile or import/export support for input sequences.

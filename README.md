@@ -112,7 +112,7 @@ The app uses the Blazor WebView2 package for its UI and Windows `user32.dll` P/I
 
 ## Configuration
 
-The app keeps its settings in memory for the current run and does not persist them to disk. Defaults are:
+Settings and recorded sequences are persisted to `%LOCALAPPDATA%\AutoClicker\settings.json` and restored on startup. Defaults are:
 
 - Input delay: `300` milliseconds.
 - Repeat count: `0` (infinite).
@@ -163,7 +163,6 @@ The GitHub Actions workflow restores and builds the .NET solution, runs the test
 
 ## Current limitations
 
-- Settings and recorded sequences are not persisted across runs.
 - Mouse clicks are replayed in place; there is no cursor movement or coordinate targeting.
 - There is no saved-profile or import/export support for input sequences.
 
