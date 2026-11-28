@@ -35,6 +35,18 @@ public partial class MainWindow : Window
         webViewHost.Child = blazorWebView;
     }
 
+    /// <summary>Brings the window to the foreground when a second instance is launched.</summary>
+    internal void ShowFromAnotherInstance()
+    {
+        if (WindowState == WindowState.Minimized)
+        {
+            WindowState = WindowState.Normal;
+        }
+
+        Show();
+        Activate();
+    }
+
     private void OnWindowStateChanged(object? sender, EventArgs e)
     {
         UpdateWindowControlGlyphs();

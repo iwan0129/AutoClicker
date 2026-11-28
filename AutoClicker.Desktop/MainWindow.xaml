@@ -8,10 +8,11 @@
     xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
     x:Name="MainWin"
     Title="Auto Clicker"
-    Width="780"
-    Height="540"
-    MinWidth="640"
-    MinHeight="440"
+    Icon="Assets/app.png"
+    Width="1080"
+    Height="700"
+    MinWidth="820"
+    MinHeight="520"
     Background="#101114"
     Foreground="#F3F4F6"
     WindowStyle="None"
@@ -65,11 +66,12 @@
         </Style>
     </Window.Resources>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="38" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+    <Border Margin="8" Background="#101114">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="38" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
         <!-- Title bar -->
         <Border Grid.Row="0" Background="#101114" BorderBrush="#282930" BorderThickness="0,0,0,1">
@@ -110,7 +112,8 @@
             </Grid>
         </Border>
 
-        <!-- Blazor WebView2 host -->
-        <forms:WindowsFormsHost x:Name="webViewHost" Grid.Row="1" Margin="0,1,0,0" />
-    </Grid>
+            <!-- Blazor WebView2 host -->
+            <forms:WindowsFormsHost x:Name="webViewHost" Grid.Row="1" Margin="0,1,0,0" />
+        </Grid>
+    </Border>
 </Window>
