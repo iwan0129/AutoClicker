@@ -29,4 +29,7 @@ public partial class AddTextWindow : Window
             Close();
         }
     }
+
+    private void CloseWindow_Click(object sender, RoutedEventArgs e) =>
+        Close();
 }

@@ -11,51 +11,95 @@ public enum KeyState : short
 
 internal sealed class KeyLogger
 {
-    private Thread? loggerThread;
+    private const int MaxVirtualKey = 255;
 
-    private volatile bool running;
+    private readonly Func<int, short> keyStateProvider;
+
+    private CancellationTokenSource? cts;
+
+    private Task? pumpTask;
 
     public event OnKeyPress? OnKeyPressEvent;
 
-    public bool Running => running;
+    public bool Running => cts is not null && !cts.IsCancellationRequested;
+
+    public KeyLogger(Func<int, short>? keyStateProvider = null)
+    {
+        this.keyStateProvider = keyStateProvider ?? NativeMethods.GetAsyncKeyState;
+    }
 
     public void Start()
     {
-        if (running)
+        if (cts is not null)
         {
             return;
         }
 
-        running = true;
-
-        loggerThread = new Thread(Logger)
-        {
-            IsBackground = true,
-            Priority = ThreadPriority.Lowest
-        };
-
-        loggerThread.Start();
+        cts = new CancellationTokenSource();
+        pumpTask = PumpAsync(cts.Token);
     }
 
-    public void Stop()
+    public async Task StopAsync()
     {
-        running = false;
-    }
-
-    private void Logger()
-    {
-        while (running)
+        if (cts is null)
         {
-            for (int key = 0; key <= 255; key++)
+            return;
+        }
+
+        cts.Cancel();
+
+        if (pumpTask is not null)
+        {
+            try
             {
-                if (TryDecodeState(NativeMethods.GetAsyncKeyState(key), out KeyState keyState))
+                await pumpTask;
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        }
+
+        cts.Dispose();
+        cts = null;
+        pumpTask = null;
+    }
+
+    private async Task PumpAsync(CancellationToken token)
+    {
+        while (!token.IsCancellationRequested)
+        {
+            for (int key = 0; key <= MaxVirtualKey; key++)
+            {
+                if (TryDecodeState(keyStateProvider(key), out KeyState keyState))
                 {
-                    OnKeyPressEvent?.BeginInvoke(this, key, keyState, null, null);
+                    Dispatch(key, keyState);
                 }
             }
 
-            Thread.Sleep(1);
+            await Task.Delay(1, token);
         }
+    }
+
+    private void Dispatch(int key, KeyState keyState)
+    {
+        OnKeyPress? handler = OnKeyPressEvent;
+
+        if (handler is null)
+        {
+            return;
+        }
+
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                handler(this, key, keyState);
+            }
+            catch
+            {
+                // A subscriber exception must not take down the pump.
+            }
+        });
     }
 
     internal static bool TryDecodeState(short state, out KeyState keyState)

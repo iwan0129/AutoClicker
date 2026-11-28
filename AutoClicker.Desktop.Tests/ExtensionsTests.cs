@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Windows.Input;
 using AutoClicker.Desktop.Tools;
 using AutoClicker.Desktop.Utilities;
@@ -41,5 +42,58 @@ public class KeyLoggerTests
     {
         Assert.AreEqual(expectedResult, KeyLogger.TryDecodeState(state, out KeyState keyState));
         Assert.AreEqual(expectedKeyState, keyState);
+    }
+
+    [TestMethod]
+    public async Task Logger_RaisesEvent_ForPressedKey()
+    {
+        const int pressedKey = 65; // 'A'
+        using var fired = new ManualResetEventSlim(false);
+        int receivedKey = -1;
+        KeyState receivedState = KeyState.None;
+
+        var logger = new KeyLogger(key => key == pressedKey ? (short)1 : (short)0);
+        logger.OnKeyPressEvent += (_, vKey, keyState) =>
+        {
+            receivedKey = vKey;
+            receivedState = keyState;
+            fired.Set();
+        };
+
+        logger.Start();
+        bool raised = fired.Wait(TimeSpan.FromSeconds(5));
+        await logger.StopAsync();
+
+        Assert.IsTrue(raised, "OnKeyPressEvent did not fire within the timeout");
+        Assert.AreEqual(pressedKey, receivedKey);
+        Assert.AreEqual(KeyState.Pressed, receivedState);
+    }
+
+    [TestMethod]
+    public async Task Logger_SwallowsSubscriberException()
+    {
+        const int pressedKey = 65; // 'A'
+        using var firstFired = new ManualResetEventSlim(false);
+        using var secondFired = new ManualResetEventSlim(false);
+
+        var logger = new KeyLogger(key => key == pressedKey ? (short)1 : (short)0);
+        logger.OnKeyPressEvent += (_, _, _) =>
+        {
+            if (!firstFired.IsSet)
+            {
+                firstFired.Set();
+                throw new InvalidOperationException("simulated subscriber failure");
+            }
+
+            secondFired.Set();
+        };
+
+        logger.Start();
+        bool first = firstFired.Wait(TimeSpan.FromSeconds(5));
+        bool second = secondFired.Wait(TimeSpan.FromSeconds(5));
+        await logger.StopAsync();
+
+        Assert.IsTrue(first, "First OnKeyPressEvent did not fire within the timeout");
+        Assert.IsTrue(second, "Logger thread stopped after a subscriber exception");
     }
 }

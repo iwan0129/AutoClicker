@@ -19,7 +19,7 @@ public partial class MainWindow : Window
 
     private readonly InputList Inputs = new();
 
-    private volatile bool running = true;
+    private CancellationTokenSource? inputCts;
 
     private AddTextWindow? textWindow;
 
@@ -49,13 +49,8 @@ public partial class MainWindow : Window
 
         RecordedKeysBox.ItemsSource = Inputs;
 
-        Thread inputThread = new(InputSender)
-        {
-            IsBackground = true,
-            Priority = ThreadPriority.BelowNormal
-        };
-
-        inputThread.Start();
+        inputCts = new CancellationTokenSource();
+        _ = InputSenderAsync(inputCts.Token);
 
         StartKey = SpecialKeys.VK_F2;
 
@@ -82,9 +77,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private void InputSender()
+    private async Task InputSenderAsync(CancellationToken token)
     {
-        while (running)
+        while (!token.IsCancellationRequested)
         {
             if (Sending)
             {
@@ -117,12 +112,12 @@ public partial class MainWindow : Window
                             break;
                         }
 
-                        Thread.Sleep(1);
+                        await Task.Delay(1, token);
                     }
                 }
             }
 
-            Thread.Sleep(1);
+            await Task.Delay(1, token);
         }
     }
 
@@ -152,14 +147,14 @@ public partial class MainWindow : Window
                 {
                     StartKey = vKey;
 
-                    Dispatcher.Invoke(() => StartKeyBox.Text = SpecialKeys.TryGetFormattedKey(vKey, out string formattedKey)
+                    Dispatcher.BeginInvoke(() => StartKeyBox.Text = SpecialKeys.TryGetFormattedKey(vKey, out string formattedKey)
                         ? formattedKey
                         : ((char)vKey).ToString());
                 }
             }
             else if (vKey == StartKey)
             {
-                Dispatcher.Invoke(() => StartSendingButton.RaiseEvent(new(Button.ClickEvent)), DispatcherPriority.Render);
+                Dispatcher.BeginInvoke(DispatcherPriority.Render, (Action)(() => StartSendingButton.RaiseEvent(new(Button.ClickEvent))));
             }
         }
     }
@@ -248,11 +243,6 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
-    private void HotkeysMenu_PreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        e.Handled = true;
-    }
-
     private void StartKeyBox_MouseEnter(object sender, MouseEventArgs e)
     {
         CapturingHotkey = true;
@@ -323,11 +313,35 @@ public partial class MainWindow : Window
         RecordedKeysBox.Focus();
     }
 
-    private void MainWin_Closing(object sender, CancelEventArgs e)
+    private void OnWindowStateChanged(object? sender, EventArgs e)
     {
-        running = false;
+        UpdateWindowControlGlyphs();
+    }
 
-        KeyLogger.Stop();
+    private void UpdateWindowControlGlyphs()
+    {
+        bool isMaximized = WindowState == WindowState.Maximized;
+
+        MaximizeGlyph.Visibility = isMaximized ? Visibility.Collapsed : Visibility.Visible;
+        RestoreGlyph.Visibility = isMaximized ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void MinimizeWindow_Click(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState.Minimized;
+
+    private void ToggleMaximizeWindow_Click(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized
+            ? WindowState.Normal
+            : WindowState.Maximized;
+
+    private void CloseWindow_Click(object sender, RoutedEventArgs e) =>
+        Close();
+
+    private async void MainWin_Closing(object sender, CancelEventArgs e)
+    {
+        inputCts?.Cancel();
+
+        await KeyLogger.StopAsync();
     }
 
     private void DelayTypeBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
