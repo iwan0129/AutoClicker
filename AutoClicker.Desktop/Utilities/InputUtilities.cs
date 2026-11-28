@@ -8,8 +8,21 @@ internal static class InputUtilities
     {
         List<InputData> inputs = [];
 
-        foreach (char c in text)
+        for (int i = 0; i < text.Length; i++)
         {
+            char c = text[i];
+
+            if (char.IsHighSurrogate(c) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+            {
+                // Non-BMP code point (surrogate pair): send each half as Unicode so the
+                // pair is preserved instead of being dropped as an invalid lone surrogate.
+                inputs.Add(new InputData(c));
+                inputs.Add(new InputData(text[i + 1]));
+                i++;
+
+                continue;
+            }
+
             if (c == '\r')
             {
                 continue;
@@ -46,17 +59,31 @@ internal static class InputUtilities
                 continue;
             }
 
+            if (c == '+')
+            {
+                // VK_OEM_PLUS without Shift produces '=' on a US layout; send '+' as Unicode.
+                inputs.Add(new InputData(c));
+
+                continue;
+            }
+
             if (SpecialKeys.TryGetVKeyForChar(c, out int vKey))
             {
                 inputs.Add(new InputData(vKey));
             }
-            else if (char.IsLetterOrDigit(c) || char.IsSymbol(c) || char.IsPunctuation(c))
+            else if (IsSendableChar(c))
             {
-                // Fallback: use Unicode input for characters without a VKey mapping (e.g. Cyrillic).
+                // Fallback: use Unicode input for characters without a VKey mapping
+                // (e.g. Cyrillic, combining marks).
                 inputs.Add(new InputData(c));
             }
         }
 
         return [.. inputs];
+    }
+
+    private static bool IsSendableChar(char c)
+    {
+        return char.IsLetterOrDigit(c) || char.IsSymbol(c) || char.IsPunctuation(c);
     }
 }

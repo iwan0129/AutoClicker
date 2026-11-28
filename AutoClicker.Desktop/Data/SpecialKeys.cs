@@ -75,6 +75,11 @@ internal static class SpecialKeys
         return vKey is VK_LMB or VK_MMB or VK_RMB;
     }
 
+    public static bool IsModifier(int vKey)
+    {
+        return vKey is VK_SHIFT or VK_CONTROL or VK_MENU or VK_CAPITAL;
+    }
+
     public static bool IsSpecialKey(int vKey)
     {
         return SpecialKeyTable.ContainsKey(vKey);

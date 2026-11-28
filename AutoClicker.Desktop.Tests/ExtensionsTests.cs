@@ -40,7 +40,7 @@ public class KeyLoggerTests
         int receivedKey = -1;
         KeyState receivedState = KeyState.None;
 
-        var logger = new KeyLogger(key => key == pressedKey ? (short)1 : (short)0);
+        var logger = new KeyLogger(key => key == pressedKey ? unchecked((short)0x8000) : (short)0);
         logger.OnKeyPressEvent += (_, vKey, keyState) =>
         {
             receivedKey = vKey;
@@ -76,7 +76,7 @@ public class KeyLoggerTests
 
             int n = Interlocked.Increment(ref pollCount);
             bool down = (n % 2) == 1;
-            return down ? (short)1 : (short)0;
+            return down ? unchecked((short)0x8000) : (short)0;
         };
 
         var logger = new KeyLogger(provider);

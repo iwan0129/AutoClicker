@@ -163,7 +163,7 @@ The GitHub Actions workflow restores and builds the .NET solution, runs the test
 
 - The app runs with a standard user token, and `SendInput` can deliver input to any window the user can access. Use it only where automated input is expected and authorized.
 - While recording, the key logger reads global key state. Avoid recording in contexts where keystrokes are sensitive.
-- The app does not store recorded sequences, settings, or any other data on disk.
+- The app persists its profile (recorded sequence, delay, repeat count, jitter, and start key) to `%LOCALAPPDATA%\AutoClicker\settings.json`, and stores WebView2 browser data (cache, cookies, and session state) under `%LOCALAPPDATA%\AutoClicker\WebView2`. Both locations are per-user and are not shared or uploaded.
 
 ## Current limitations
 

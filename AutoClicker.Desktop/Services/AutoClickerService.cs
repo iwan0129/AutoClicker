@@ -22,6 +22,8 @@ public sealed class AutoClickerService : IAsyncDisposable
     private readonly CancellationTokenSource inputCts;
     private readonly Task senderTask;
     private readonly AppSettingsService settingsService;
+    private readonly object pendingGate = new();
+    private readonly List<Task> pendingTasks = [];
 
     private volatile bool recording;
     private volatile bool sending;
@@ -182,13 +184,22 @@ public sealed class AutoClickerService : IAsyncDisposable
 
     public void SetInputDelay(int value, int unitIndex)
     {
-        inputDelay = unitIndex switch
+        if (value < 0)
         {
-            1 => value * 1000,
-            2 => value * 60000,
-            3 => value * 3600000,
-            _ => value
+            value = 0;
+        }
+
+        long multiplier = unitIndex switch
+        {
+            1 => 1000L,
+            2 => 60000L,
+            3 => 3600000L,
+            _ => 1L
         };
+
+        // Use 64-bit arithmetic so large values (e.g. hours) cannot overflow int.
+        long milliseconds = (long)value * multiplier;
+        inputDelay = (int)Math.Clamp(milliseconds, 0, int.MaxValue);
 
         RaiseStateChanged();
         SaveSettings();
@@ -252,13 +263,14 @@ public sealed class AutoClickerService : IAsyncDisposable
             // fires on this same release) win the race deterministically.
             if (keyState == KeyState.Released && recording)
             {
-                _ = Task.Delay(50).ContinueWith(_ =>
+                Task recordingTask = Task.Delay(50).ContinueWith(_ =>
                 {
                     if (recording)
                     {
                         AddRecordedInput(vKey);
                     }
                 });
+                TrackPending(recordingTask);
             }
 
             return;
@@ -308,38 +320,51 @@ public sealed class AutoClickerService : IAsyncDisposable
         {
             if (sending)
             {
-                InputData[] snapshot;
-
-                await sync.WaitAsync(token);
-                try
-                {
-                    snapshot = [.. inputs];
-                }
-                finally
-                {
-                    sync.Release();
-                }
-
                 int loops = repeatCount > 0 ? repeatCount : int.MaxValue;
 
                 for (int loop = 0; loop < loops && sending; loop++)
                 {
-                    int length = snapshot.Length - 1;
+                    // Take a fresh snapshot each pass so edits made while sending
+                    // (add/remove/reorder) are applied to subsequent passes.
+                    InputData[] snapshot;
 
-                    for (int offset = 0; offset < snapshot.Length && sending; offset++)
+                    await sync.WaitAsync(token).ConfigureAwait(false);
+                    try
                     {
-                        InputData input = snapshot[offset];
+                        snapshot = [.. inputs];
+                    }
+                    finally
+                    {
+                        sync.Release();
+                    }
 
-                        if (input.IsSpecialKey() && offset < length && !snapshot[offset + 1].IsSpecialKey())
+                    // An empty sequence has nothing to send; yield and re-check so an
+                    // empty or zero-delay replay never spins the caller's thread.
+                    if (snapshot.Length == 0)
+                    {
+                        await Task.Delay(1, token).ConfigureAwait(false);
+                        continue;
+                    }
+
+                    int offset = 0;
+                    while (offset < snapshot.Length && sending)
+                    {
+                        int groupEnd;
+
+                        if (TrySendCombined(snapshot, offset, out int consumed))
                         {
-                            input.SendCombined(snapshot[++offset]);
+                            groupEnd = offset + consumed - 1;
+                            offset += consumed;
                         }
                         else
                         {
-                            input.Send();
+                            snapshot[offset].Send();
+                            groupEnd = offset;
+                            offset++;
                         }
 
-                        await DelayAsync(EffectiveDelay(input), token);
+                        // Use the target (last) input's delay override for a combined group.
+                        await DelayAsync(EffectiveDelay(snapshot[groupEnd]), token).ConfigureAwait(false);
                     }
                 }
 
@@ -350,32 +375,100 @@ public sealed class AutoClickerService : IAsyncDisposable
                 }
             }
 
-            await Task.Delay(1, token);
+            await Task.Delay(1, token).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>
+    /// Sends a run of consecutive modifier keys together with the following keyboard
+    /// target as a single combined input. Returns false (and leaves <paramref name="consumed"/>
+    /// at 1) when the input at <paramref name="offset"/> is not the start of a combination.
+    /// </summary>
+    private static bool TrySendCombined(InputData[] snapshot, int offset, out int consumed)
+    {
+        consumed = 1;
+
+        // A combination starts only with an explicit modifier key (Shift/Ctrl/Alt/CapsLock).
+        if (snapshot[offset].UnicodeChar is not null || !SpecialKeys.IsModifier(snapshot[offset].VKey))
+        {
+            return false;
+        }
+
+        // Collect consecutive modifiers (e.g. Ctrl+Shift before the target).
+        int end = offset;
+        while (end + 1 < snapshot.Length
+            && snapshot[end + 1].UnicodeChar is null
+            && SpecialKeys.IsModifier(snapshot[end + 1].VKey))
+        {
+            end++;
+        }
+
+        int target = end + 1;
+        if (target >= snapshot.Length || snapshot[target].Type != DataType.Keyboard)
+        {
+            return false;
+        }
+
+        // Order: all modifiers down, target down, target up, all modifiers up (reverse).
+        List<Input> combined = [];
+        for (int i = offset; i <= end; i++)
+        {
+            combined.Add(snapshot[i].Inputs[0]);
+        }
+
+        combined.Add(snapshot[target].Inputs[0]);
+        combined.Add(snapshot[target].Inputs[1]);
+
+        for (int i = end; i >= offset; i--)
+        {
+            combined.Add(snapshot[i].Inputs[1]);
+        }
+
+        bool ok = NativeMethods.SendInput((uint)combined.Count, [.. combined], Input.Size) == combined.Count;
+        consumed = target - offset + 1;
+        return ok;
     }
 
     private int EffectiveDelay(InputData input)
     {
         int baseDelay = input.DelayMs > 0 ? input.DelayMs : inputDelay;
+        if (baseDelay < 0)
+        {
+            baseDelay = 0;
+        }
 
         if (jitterPercent <= 0 || baseDelay <= 0)
         {
             return baseDelay;
         }
 
-        int jitterRange = baseDelay * jitterPercent / 100;
-        return Math.Max(0, baseDelay + Random.Shared.Next(-jitterRange, jitterRange + 1));
+        // 64-bit arithmetic so baseDelay * jitterPercent cannot overflow int.
+        long jitterRange = (long)baseDelay * jitterPercent / 100;
+        if (jitterRange <= 0)
+        {
+            return baseDelay;
+        }
+
+        int range = (int)Math.Min(jitterRange, int.MaxValue - 1);
+        long randomized = baseDelay + Random.Shared.Next(-range, range + 1);
+        return (int)Math.Clamp(randomized, 0, int.MaxValue);
     }
 
     private async Task DelayAsync(int delayMs, CancellationToken token)
     {
-        int remaining = delayMs;
+        int remaining = Math.Max(0, delayMs);
 
         while (remaining > 0 && sending && !token.IsCancellationRequested)
         {
             int chunk = Math.Min(remaining, 50);
-            await Task.Delay(chunk, token);
+            await Task.Delay(chunk, token).ConfigureAwait(false);
             remaining -= chunk;
+        }
+
+        // Always yield so a zero-delay pass never blocks the caller's thread.
+        if (sending && !token.IsCancellationRequested)
+        {
+            await Task.Delay(0, token).ConfigureAwait(false);
         }
     }
 
@@ -447,23 +540,59 @@ public sealed class AutoClickerService : IAsyncDisposable
             sync.Release();
         }
 
-        _ = settingsService.SaveAsync(settings);
+        TrackPending(settingsService.SaveAsync(settings));
+    }
+
+    private void TrackPending(Task task)
+    {
+        lock (pendingGate)
+        {
+            pendingTasks.Add(task);
+        }
+    }
+
+    private async Task DrainPendingAsync()
+    {
+        List<Task> tasks;
+        lock (pendingGate)
+        {
+            tasks = [.. pendingTasks];
+            pendingTasks.Clear();
+        }
+
+        if (tasks.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            await Task.WhenAll(tasks).ConfigureAwait(false);
+        }
+        catch
+        {
+            // A failed save or recording callback must not prevent shutdown.
+        }
     }
 
     public async ValueTask DisposeAsync()
     {
         inputCts.Cancel();
 
-        await keyLogger.StopAsync();
+        await keyLogger.StopAsync().ConfigureAwait(false);
         keyLogger.Dispose();
 
         try
         {
-            await senderTask;
+            await senderTask.ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
         }
+
+        // Drain in-flight recording callbacks and pending settings saves before the
+        // settings service is disposed, so no save races the ioGate teardown.
+        await DrainPendingAsync().ConfigureAwait(false);
 
         inputCts.Dispose();
         sync.Dispose();

@@ -155,6 +155,14 @@
     protected override void OnInitialized()
     {
         Clicker.StateChanged += OnStateChanged;
+
+        // Initialize the settings controls from the loaded clicker values so the
+        // displayed values match the restored profile instead of hard-coded defaults.
+        delayText = Clicker.InputDelay.ToString();
+        delayUnit = "0";
+        repeatText = Clicker.RepeatCount.ToString();
+        jitterText = Clicker.JitterPercent.ToString();
+
         Refresh();
     }
 
@@ -198,7 +206,16 @@
 
     private void ApplyKeyDelay(int index, object? value)
     {
-        if (int.TryParse(value?.ToString(), out int ms))
+        string text = value?.ToString()?.Trim() ?? "";
+
+        // A blank field clears the per-key override (0 = use the global delay).
+        if (string.IsNullOrEmpty(text))
+        {
+            Clicker.SetKeyDelay(index, 0);
+            return;
+        }
+
+        if (int.TryParse(text, out int ms))
         {
             Clicker.SetKeyDelay(index, ms);
         }
@@ -220,7 +237,9 @@
 
     private void AddText()
     {
-        if (string.IsNullOrWhiteSpace(addText))
+        // Enforce the recording guard here (not just on the button) so the Enter
+        // key path cannot bypass it and add text while a recording is in progress.
+        if (Clicker.Recording || string.IsNullOrWhiteSpace(addText))
         {
             return;
         }

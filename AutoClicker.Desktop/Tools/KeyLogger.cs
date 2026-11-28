@@ -1,3 +1,5 @@
+using System.Threading.Channels;
+
 namespace AutoClicker.Desktop.Tools;
 
 public delegate void OnKeyPress(object sender, int vKey, KeyState keyState);
@@ -15,10 +17,14 @@ internal sealed class KeyLogger : IDisposable
 
     private readonly Func<int, short> keyStateProvider;
     private readonly bool[] wasDown = new bool[MaxVirtualKey + 1];
+    private readonly Channel<(int Key, KeyState State)> dispatchChannel =
+        Channel.CreateUnbounded<(int, KeyState)>();
 
     private CancellationTokenSource? cts;
 
     private Task? pumpTask;
+
+    private Task? consumerTask;
 
     public event OnKeyPress? OnKeyPressEvent;
 
@@ -37,6 +43,7 @@ internal sealed class KeyLogger : IDisposable
         }
 
         cts = new CancellationTokenSource();
+        consumerTask = ConsumeAsync();
         pumpTask = PumpAsync(cts.Token);
     }
 
@@ -49,11 +56,25 @@ internal sealed class KeyLogger : IDisposable
 
         cts.Cancel();
 
+        // Signal the consumer to drain any remaining events and then stop.
+        dispatchChannel.Writer.TryComplete();
+
         if (pumpTask is not null)
         {
             try
             {
-                await pumpTask;
+                await pumpTask.ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        }
+
+        if (consumerTask is not null)
+        {
+            try
+            {
+                await consumerTask.ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -63,6 +84,7 @@ internal sealed class KeyLogger : IDisposable
         cts.Dispose();
         cts = null;
         pumpTask = null;
+        consumerTask = null;
     }
 
     private async Task PumpAsync(CancellationToken token)
@@ -71,7 +93,9 @@ internal sealed class KeyLogger : IDisposable
         {
             for (int key = 0; key <= MaxVirtualKey; key++)
             {
-                bool down = (keyStateProvider(key) & 0x0001) != 0;
+                // GetAsyncKeyState sets the high bit (0x8000) while the key is held down.
+                // The low bit (0x0001) is a one-shot transition flag and is unreliable here.
+                bool down = (keyStateProvider(key) & 0x8000) != 0;
 
                 if (down && !wasDown[key])
                 {
@@ -85,7 +109,29 @@ internal sealed class KeyLogger : IDisposable
                 }
             }
 
-            await Task.Delay(1, token);
+            await Task.Delay(1, token).ConfigureAwait(false);
+        }
+    }
+
+    private async Task ConsumeAsync()
+    {
+        await foreach ((int key, KeyState state) in dispatchChannel.Reader.ReadAllAsync().ConfigureAwait(false))
+        {
+            OnKeyPress? handler = OnKeyPressEvent;
+
+            if (handler is null)
+            {
+                continue;
+            }
+
+            try
+            {
+                handler(this, key, state);
+            }
+            catch
+            {
+                // A subscriber exception must not take down the consumer.
+            }
         }
     }
 
@@ -97,23 +143,6 @@ internal sealed class KeyLogger : IDisposable
 
     private void Dispatch(int key, KeyState keyState)
     {
-        OnKeyPress? handler = OnKeyPressEvent;
-
-        if (handler is null)
-        {
-            return;
-        }
-
-        _ = Task.Run(() =>
-        {
-            try
-            {
-                handler(this, key, keyState);
-            }
-            catch
-            {
-                // A subscriber exception must not take down the pump.
-            }
-        });
+        dispatchChannel.Writer.TryWrite((key, keyState));
     }
 }

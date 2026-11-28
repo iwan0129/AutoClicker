@@ -96,6 +96,19 @@ public partial class App : System.Windows.Application
         services.AddSingleton<AutoClickerService>();
         serviceProvider = services.BuildServiceProvider();
 
+        // Load the saved profile before any service reads it. A blocking wait is safe
+        // here because the dispatcher is fully alive during startup (unlike OnExit).
+        // An unreadable profile falls back to the in-memory defaults.
+        AppSettingsService settingsService = serviceProvider.GetRequiredService<AppSettingsService>();
+        try
+        {
+            settingsService.LoadAsync().GetAwaiter().GetResult();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Trace.TraceWarning($"Could not load saved settings: {ex.Message}. Using defaults.");
+        }
+
         base.OnStartup(e);
 
         MainWindow = new MainWindow();
