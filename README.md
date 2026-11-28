@@ -1,6 +1,10 @@
 # Auto Clicker GUI
 
 <p align="center">
+  <img src="AutoClicker.Desktop/Assets/app.png" alt="Auto Clicker GUI logo" width="144">
+</p>
+
+<p align="center">
   <strong>Keyboard and mouse input automation for Windows</strong><br>
   Record a sequence of keys, mouse clicks, and typed text, then replay it on a configurable delay.
 </p>

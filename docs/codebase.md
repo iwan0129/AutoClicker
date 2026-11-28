@@ -44,7 +44,7 @@ The Windows app, user interface, background threads, and input model live here.
 | Text parsing | `Utilities/InputUtilities.cs` | Convert typed text into an ordered sequence of `InputData`, adding `Shift` for uppercase letters and mapping punctuation to virtual keys. |
 | Native interop | `NativeMethods.cs` | Declare the `user32.dll` P/Invoke surface (`GetAsyncKeyState`, `SendInput`, `SetForegroundWindow`) and the `INPUT` struct and flag constants. |
 | Helpers | `Utilities/Extensions.cs` | Provide a `Key`-to-`char` conversion and a multi-value equality helper. |
-| App resources | `app.manifest` | Run with a standard (asInvoker) token and declare compatibility. |
+| App resources | `app.manifest`, `Assets/app.ico`, `Assets/app.png` | Run with a standard (asInvoker) token and declare compatibility; provide the window and notification-area icon. |
 
 ### `AutoClicker.Desktop.Tests`
 
