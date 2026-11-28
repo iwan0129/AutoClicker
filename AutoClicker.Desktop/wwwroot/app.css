@@ -80,7 +80,7 @@ h2 { margin: 0; font-size: 17px; font-weight: 600; }
 .field-label:first-of-type { margin-top: 0; }
 .field-note { margin: 8px 0 0; color: #858791; font-size: 11px; }
 
-input:not([type=checkbox]):not([type=radio]):not([type=range]) {
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.key-delay) {
     width: 100%;
     min-height: 39px;
     padding: 8px 11px;
@@ -172,9 +172,10 @@ button.primary.active { border-color: #ff5465; color: #ffdfe2; background: #4a25
 .key-row + .key-row { margin-top: 7px; }
 
 .key-index { min-width: 22px; color: #6a6c76; font-size: 11px; text-align: right; }
-.key-name { flex: 1; overflow: hidden; color: #e8e8ee; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.key-name { flex: 1 1 auto; min-width: 40px; overflow: hidden; color: #e8e8ee; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 
 .key-delay {
+    flex: 0 0 auto;
     width: 74px;
     min-height: 30px;
     padding: 4px 8px;
