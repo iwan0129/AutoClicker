@@ -41,7 +41,7 @@ The Windows app, user interface, background threads, and input model live here.
 | Service | `Services/AutoClickerService.cs` | Own the key logger and input sender, route key events into the input list, and expose the recording, replay, delay, and hotkey operations to the UI. |
 | Key capture | `Tools/KeyLogger.cs` | Poll `GetAsyncKeyState` for virtual keys 0–255 on a background thread and raise press/hold events. |
 | Input model | `Data/InputData.cs`, `Data/InputList.cs`, `Data/SpecialKeys.cs` | Represent a single recorded input and its `INPUT` array, hold the ordered input list with swap support, and provide virtual-key constants, the display-name table, and the character-to-virtual-key lookup. |
-| Text parsing | `Utilities/InputUtilities.cs` | Convert typed text into an ordered sequence of `InputData`, adding `Shift` for lowercase letters and mapping punctuation to virtual keys. |
+| Text parsing | `Utilities/InputUtilities.cs` | Convert typed text into an ordered sequence of `InputData`, adding `Shift` for uppercase letters and mapping punctuation to virtual keys. |
 | Native interop | `NativeMethods.cs` | Declare the `user32.dll` P/Invoke surface (`GetAsyncKeyState`, `SendInput`, `SetForegroundWindow`) and the `INPUT` struct and flag constants. |
 | Helpers | `Utilities/Extensions.cs` | Provide a `Key`-to-`char` conversion and a multi-value equality helper. |
 | App resources | `app.manifest` | Run with a standard (asInvoker) token and declare compatibility. |
@@ -55,7 +55,7 @@ The Windows-targeted MSTest project contains focused tests for the input model, 
 | `SpecialKeysTests.cs` | Virtual-key classification, display-name formatting, and the character-to-virtual-key lookup. |
 | `InputDataTests.cs` | Mouse vs. keyboard classification and the `INPUT` arrays built for sending. |
 | `InputListTests.cs` | List add/remove/swap behavior. |
-| `InputUtilitiesTests.cs` | Text-to-keystroke conversion, including `Shift` for lowercase and punctuation mapping. |
+| `InputUtilitiesTests.cs` | Text-to-keystroke conversion, including `Shift` for uppercase letters and punctuation mapping. |
 | `ExtensionsTests.cs` | `Key`-to-`char` conversion and the multi-value equality helper. |
 
 ### Build and dependency configuration
@@ -107,7 +107,7 @@ When the app exits, `App.OnExit` disposes the service, which stops the key logge
 
 - Newlines become an Enter key; carriage returns are skipped.
 - Spaces become a Space key.
-- Lowercase letters become a `Shift` key followed by the uppercase letter.
+- Uppercase letters become a `Shift` key followed by the letter; lowercase letters are sent as-is.
 - Uppercase letters and digits become their own key.
 - Punctuation is resolved through `SpecialKeys.TryGetVKeyForChar`; characters with no mapping are skipped.
 

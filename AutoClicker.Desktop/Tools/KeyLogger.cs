@@ -9,7 +9,7 @@ public enum KeyState : short
     Released = 2
 }
 
-internal sealed class KeyLogger
+internal sealed class KeyLogger : IDisposable
 {
     private const int MaxVirtualKey = 255;
 
@@ -87,6 +87,12 @@ internal sealed class KeyLogger
 
             await Task.Delay(1, token);
         }
+    }
+
+    public void Dispose()
+    {
+        cts?.Dispose();
+        cts = null;
     }
 
     private void Dispatch(int key, KeyState keyState)

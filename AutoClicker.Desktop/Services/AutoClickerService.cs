@@ -374,6 +374,7 @@ public sealed class AutoClickerService : IAsyncDisposable
         inputCts.Cancel();
 
         await keyLogger.StopAsync();
+        keyLogger.Dispose();
 
         try
         {

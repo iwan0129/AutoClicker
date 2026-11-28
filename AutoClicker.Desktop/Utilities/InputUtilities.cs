@@ -29,15 +29,15 @@ internal static class InputUtilities
                 continue;
             }
 
-            if (c >= 'a' && c <= 'z')
+            if (c >= 'A' && c <= 'Z')
             {
                 inputs.Add(new InputData(SpecialKeys.VK_SHIFT));
-                inputs.Add(new InputData(c - 'a' + 'A'));
+                inputs.Add(new InputData(c));
 
                 continue;
             }
 
-            if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))
+            if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))
             {
                 inputs.Add(new InputData(c));
 

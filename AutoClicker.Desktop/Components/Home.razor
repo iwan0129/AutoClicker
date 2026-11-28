@@ -134,6 +134,7 @@
                     type="text"
                     placeholder="Type text to add to the sequence..."
                     @bind="addText"
+                    @bind:event="oninput"
                     @onkeydown="OnAddTextKeyDown" />
                 <button type="button" @onclick="AddText" disabled="@(Clicker.Recording || string.IsNullOrWhiteSpace(addText))">
                     Add

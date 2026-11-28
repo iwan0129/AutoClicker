@@ -7,22 +7,22 @@ namespace AutoClicker.Desktop.Tests;
 public class InputUtilitiesTests
 {
     [TestMethod]
-    public void ParseToInputData_LowercaseLetter_ProducesShiftAndUppercase()
+    public void ParseToInputData_LowercaseLetter_ProducesLetterOnly()
     {
         InputData[] inputs = InputUtilities.ParseToInputData("a");
+
+        Assert.AreEqual(1, inputs.Length);
+        Assert.AreEqual(0x61, inputs[0].VKey);
+    }
+
+    [TestMethod]
+    public void ParseToInputData_UppercaseLetter_ProducesShiftAndLetter()
+    {
+        InputData[] inputs = InputUtilities.ParseToInputData("A");
 
         Assert.AreEqual(2, inputs.Length);
         Assert.AreEqual(SpecialKeys.VK_SHIFT, inputs[0].VKey);
         Assert.AreEqual(0x41, inputs[1].VKey);
-    }
-
-    [TestMethod]
-    public void ParseToInputData_UppercaseLetter_ProducesLetterOnly()
-    {
-        InputData[] inputs = InputUtilities.ParseToInputData("A");
-
-        Assert.AreEqual(1, inputs.Length);
-        Assert.AreEqual(0x41, inputs[0].VKey);
     }
 
     [TestMethod]
@@ -39,8 +39,8 @@ public class InputUtilitiesTests
     {
         InputData[] inputs = InputUtilities.ParseToInputData("a\nb");
 
-        Assert.AreEqual(5, inputs.Length);
-        Assert.AreEqual(SpecialKeys.VK_RETURN, inputs[2].VKey);
+        Assert.AreEqual(3, inputs.Length);
+        Assert.AreEqual(SpecialKeys.VK_RETURN, inputs[1].VKey);
     }
 
     [TestMethod]
@@ -48,7 +48,7 @@ public class InputUtilitiesTests
     {
         InputData[] inputs = InputUtilities.ParseToInputData("a\r\nb");
 
-        Assert.AreEqual(5, inputs.Length);
+        Assert.AreEqual(3, inputs.Length);
     }
 
     [TestMethod]
