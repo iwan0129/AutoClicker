@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="AutoClicker.Desktop/AutoClicker.Desktop.csproj" />
+  <Project Path="AutoClicker.Desktop.Tests/AutoClicker.Desktop.Tests.csproj" />
+</Solution>
