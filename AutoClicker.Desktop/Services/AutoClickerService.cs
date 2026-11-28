@@ -1,4 +1,5 @@
 using AutoClicker.Desktop.Data;
+using AutoClicker.Desktop.Services.Settings;
 using AutoClicker.Desktop.Tools;
 using AutoClicker.Desktop.Utilities;
 
@@ -20,6 +21,7 @@ public sealed class AutoClickerService : IAsyncDisposable
     private readonly InputList inputs;
     private readonly CancellationTokenSource inputCts;
     private readonly Task senderTask;
+    private readonly AppSettingsService settingsService;
 
     private volatile bool recording;
     private volatile bool sending;
@@ -31,11 +33,14 @@ public sealed class AutoClickerService : IAsyncDisposable
 
     public event EventHandler? StateChanged;
 
-    public AutoClickerService()
+    public AutoClickerService(AppSettingsService settingsService)
     {
+        this.settingsService = settingsService;
         keyLogger = new KeyLogger();
         inputs = new InputList();
         inputCts = new CancellationTokenSource();
+
+        LoadSettings();
 
         keyLogger.OnKeyPressEvent += OnKeyPress;
         keyLogger.Start();
@@ -104,6 +109,7 @@ public sealed class AutoClickerService : IAsyncDisposable
         }
 
         RaiseStateChanged();
+        SaveSettings();
     }
 
     public void RemoveKey(int index)
@@ -122,6 +128,7 @@ public sealed class AutoClickerService : IAsyncDisposable
         }
 
         RaiseStateChanged();
+        SaveSettings();
     }
 
     public void MoveKey(int index, int delta)
@@ -142,6 +149,7 @@ public sealed class AutoClickerService : IAsyncDisposable
         }
 
         RaiseStateChanged();
+        SaveSettings();
     }
 
     public void AddText(string text)
@@ -162,6 +170,7 @@ public sealed class AutoClickerService : IAsyncDisposable
         }
 
         RaiseStateChanged();
+        SaveSettings();
     }
 
     public void ToggleSending()
@@ -182,6 +191,7 @@ public sealed class AutoClickerService : IAsyncDisposable
         };
 
         RaiseStateChanged();
+        SaveSettings();
     }
 
     public void SetRepeatCount(int value)
@@ -189,6 +199,7 @@ public sealed class AutoClickerService : IAsyncDisposable
         repeatCount = Math.Max(0, value);
 
         RaiseStateChanged();
+        SaveSettings();
     }
 
     public void SetJitterPercent(int value)
@@ -196,6 +207,7 @@ public sealed class AutoClickerService : IAsyncDisposable
         jitterPercent = Math.Clamp(value, 0, 100);
 
         RaiseStateChanged();
+        SaveSettings();
     }
 
     public void SetKeyDelay(int index, int delayMs)
@@ -214,6 +226,7 @@ public sealed class AutoClickerService : IAsyncDisposable
         }
 
         RaiseStateChanged();
+        SaveSettings();
     }
 
     public void SetStartKey(int vKey)
@@ -221,6 +234,7 @@ public sealed class AutoClickerService : IAsyncDisposable
         startKey = vKey;
 
         RaiseStateChanged();
+        SaveSettings();
     }
 
     public void SetCapturingStartKey(bool capturing)
@@ -285,6 +299,7 @@ public sealed class AutoClickerService : IAsyncDisposable
         }
 
         RaiseStateChanged();
+        SaveSettings();
     }
 
     private async Task InputSenderAsync(CancellationToken token)
@@ -367,6 +382,72 @@ public sealed class AutoClickerService : IAsyncDisposable
     private void RaiseStateChanged()
     {
         StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void LoadSettings()
+    {
+        AutoClickerSettings settings = settingsService.Current;
+
+        inputDelay = settings.InputDelay;
+        repeatCount = settings.RepeatCount;
+        jitterPercent = settings.JitterPercent;
+        startKey = settings.StartKey;
+
+        sync.Wait();
+        try
+        {
+            inputs.Clear();
+            foreach (InputEntrySettings entry in settings.Inputs)
+            {
+                if (entry.UnicodeChar is { } unicodeChar)
+                {
+                    inputs.Add(new InputData(unicodeChar));
+                }
+                else
+                {
+                    inputs.Add(new InputData(entry.VKey));
+                }
+
+                inputs[^1].DelayMs = entry.DelayMs;
+            }
+        }
+        finally
+        {
+            sync.Release();
+        }
+    }
+
+    private void SaveSettings()
+    {
+        AutoClickerSettings settings = new()
+        {
+            InputDelay = inputDelay,
+            RepeatCount = repeatCount,
+            JitterPercent = jitterPercent,
+            StartKey = startKey,
+            Inputs = []
+        };
+
+        sync.Wait();
+        try
+        {
+            foreach (InputData input in inputs)
+            {
+                settings.Inputs.Add(new InputEntrySettings
+                {
+                    VKey = input.VKey,
+                    UnicodeChar = input.UnicodeChar,
+                    IsMouse = input.Type == DataType.Mouse,
+                    DelayMs = input.DelayMs
+                });
+            }
+        }
+        finally
+        {
+            sync.Release();
+        }
+
+        _ = settingsService.SaveAsync(settings);
     }
 
     public async ValueTask DisposeAsync()

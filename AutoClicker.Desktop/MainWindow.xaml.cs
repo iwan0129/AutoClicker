@@ -5,6 +5,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Windows;
+using System.Windows.Interop;
 using AutoClicker.Desktop.Components;
 using AutoClicker.Desktop.Services;
 using Microsoft.AspNetCore.Components.WebView.WindowsForms;
@@ -30,7 +31,12 @@ public partial class MainWindow : Window
 
     private bool exitRequested;
     private bool windowClosed;
+    private bool isResizingWindow;
     private WindowState lastNonMinimizedWindowState = WindowState.Normal;
+    private HwndSource? windowSource;
+
+    private const int WmSizing = 0x0214;
+    private const int WmExitSizeMove = 0x0232;
 
     public MainWindow()
     {
@@ -83,6 +89,9 @@ public partial class MainWindow : Window
             Visible = true,
         };
         trayIcon.DoubleClick += OnTrayIconDoubleClick;
+
+        windowSource = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+        windowSource?.AddHook(ProcessWindowMessage);
     }
 
     /// <summary>Brings the window to the foreground when a second instance is launched.</summary>
@@ -111,6 +120,7 @@ public partial class MainWindow : Window
 
         windowClosed = true;
 
+        windowSource?.RemoveHook(ProcessWindowMessage);
         autoClicker.StateChanged -= OnAutoClickerStateChanged;
 
         trayIcon.Visible = false;
@@ -239,4 +249,25 @@ public partial class MainWindow : Window
 
     private void CloseWindow_Click(object sender, RoutedEventArgs e) =>
         Close();
+
+    private IntPtr ProcessWindowMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (message == WmSizing && !isResizingWindow)
+        {
+            isResizingWindow = true;
+            webViewHost.Visibility = Visibility.Hidden;
+            resizePlaceholder.Visibility = Visibility.Visible;
+            return IntPtr.Zero;
+        }
+
+        if (message == WmExitSizeMove && isResizingWindow)
+        {
+            isResizingWindow = false;
+            resizePlaceholder.Visibility = Visibility.Collapsed;
+            webViewHost.Visibility = Visibility.Visible;
+            return IntPtr.Zero;
+        }
+
+        return IntPtr.Zero;
+    }
 }

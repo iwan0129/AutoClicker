@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Windows;
 using AutoClicker.Desktop.Services;
+using AutoClicker.Desktop.Services.Settings;
 using Microsoft.AspNetCore.Components.WebView.WindowsForms;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32.SafeHandles;
@@ -91,6 +92,7 @@ public partial class App : System.Windows.Application
 
         ServiceCollection services = new();
         services.AddWindowsFormsBlazorWebView();
+        services.AddSingleton<AppSettingsService>();
         services.AddSingleton<AutoClickerService>();
         serviceProvider = services.BuildServiceProvider();
 

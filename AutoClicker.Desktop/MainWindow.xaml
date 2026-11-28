@@ -114,6 +114,9 @@
 
             <!-- Blazor WebView2 host -->
             <forms:WindowsFormsHost x:Name="webViewHost" Grid.Row="1" Margin="0,1,0,0" />
+
+            <!-- Resize placeholder shown during window resize to avoid WebView2 flicker -->
+            <Border x:Name="resizePlaceholder" Grid.Row="1" Background="#101114" Visibility="Collapsed" />
         </Grid>
     </Border>
 </Window>
