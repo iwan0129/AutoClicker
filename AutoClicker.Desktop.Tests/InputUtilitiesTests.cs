@@ -73,10 +73,42 @@ public class InputUtilitiesTests
     }
 
     [TestMethod]
-    public void ParseToInputData_UnmappedChar_IsSkipped()
+    public void ParseToInputData_UnmappedChar_ProducesUnicodeInput()
     {
         InputData[] inputs = InputUtilities.ParseToInputData("!");
 
-        Assert.AreEqual(0, inputs.Length);
+        Assert.AreEqual(1, inputs.Length);
+        Assert.AreEqual('!', inputs[0].UnicodeChar);
+    }
+
+    [TestMethod]
+    public void ParseToInputData_CyrillicChar_ProducesUnicodeInput()
+    {
+        InputData[] inputs = InputUtilities.ParseToInputData("а");
+
+        Assert.AreEqual(1, inputs.Length);
+        Assert.AreEqual('а', inputs[0].UnicodeChar);
+        Assert.AreEqual(DataType.Keyboard, inputs[0].Type);
+    }
+
+    [TestMethod]
+    public void ParseToInputData_CyrillicWord_ProducesMultipleUnicodeInputs()
+    {
+        InputData[] inputs = InputUtilities.ParseToInputData("Здравей");
+
+        Assert.AreEqual(7, inputs.Length);
+        Assert.AreEqual('З', inputs[0].UnicodeChar);
+        Assert.AreEqual('д', inputs[1].UnicodeChar);
+        Assert.AreEqual('р', inputs[2].UnicodeChar);
+    }
+
+    [TestMethod]
+    public void ParseToInputData_MixedAsciiAndCyrillic_ProducesCorrectInputs()
+    {
+        InputData[] inputs = InputUtilities.ParseToInputData("aб");
+
+        Assert.AreEqual(2, inputs.Length);
+        Assert.AreEqual(0x41, inputs[0].VKey);
+        Assert.AreEqual('б', inputs[1].UnicodeChar);
     }
 }

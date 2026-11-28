@@ -10,6 +10,8 @@ internal sealed class InputData
 {
     public int VKey { get; }
 
+    public char? UnicodeChar { get; }
+
     public DataType Type { get; }
 
     public string Name { get; }
@@ -36,9 +38,18 @@ internal sealed class InputData
             : CreateKeyboardInput(vKey);
     }
 
+    public InputData(char unicodeChar)
+    {
+        VKey = 0;
+        UnicodeChar = unicodeChar;
+        Name = unicodeChar.ToString();
+        Type = DataType.Keyboard;
+        Inputs = CreateUnicodeInput(unicodeChar);
+    }
+
     public bool IsSpecialKey()
     {
-        return Type == DataType.Keyboard && SpecialKeys.IsSpecialKey(VKey);
+        return UnicodeChar is null && Type == DataType.Keyboard && SpecialKeys.IsSpecialKey(VKey);
     }
 
     public bool Send()
@@ -116,6 +127,35 @@ internal sealed class InputData
                     {
                         Vk = (short)vKey,
                         Flags = KeyEventFlags.KeyUp
+                    }
+                }
+            }
+        ];
+    }
+
+    private static Input[] CreateUnicodeInput(char unicodeChar)
+    {
+        return
+        [
+            new Input(Input.Keyboard)
+            {
+                Data =
+                {
+                    Keyboard =
+                    {
+                        Scan = (short)unicodeChar,
+                        Flags = KeyEventFlags.Unicode
+                    }
+                }
+            },
+            new Input(Input.Keyboard)
+            {
+                Data =
+                {
+                    Keyboard =
+                    {
+                        Scan = (short)unicodeChar,
+                        Flags = KeyEventFlags.Unicode | KeyEventFlags.KeyUp
                     }
                 }
             }

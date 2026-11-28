@@ -15,6 +15,7 @@ internal static class MouseEventFlags
 internal static class KeyEventFlags
 {
     public const uint KeyUp = 0x0002;
+    public const uint Unicode = 0x0004;
 }
 
 [StructLayout(LayoutKind.Sequential)]
