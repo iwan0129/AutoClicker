@@ -15,7 +15,7 @@ public sealed record InputEntry(string Name, bool IsMouse, int DelayMs);
 /// </summary>
 public sealed class AutoClickerService : IAsyncDisposable
 {
-    private readonly object sync = new();
+    private readonly SemaphoreSlim sync = new(1, 1);
     private readonly KeyLogger keyLogger;
     private readonly InputList inputs;
     private readonly CancellationTokenSource inputCts;
@@ -63,17 +63,23 @@ public sealed class AutoClickerService : IAsyncDisposable
 
     public InputEntry[] GetInputs()
     {
-        lock (sync)
+        sync.Wait();
+        try
         {
             return inputs
                 .Select(input => new InputEntry(input.Name, input.Type == DataType.Mouse, input.DelayMs))
                 .ToArray();
         }
+        finally
+        {
+            sync.Release();
+        }
     }
 
     public void ToggleRecording()
     {
-        lock (sync)
+        sync.Wait();
+        try
         {
             recording = !recording;
 
@@ -82,15 +88,24 @@ public sealed class AutoClickerService : IAsyncDisposable
                 inputs.RemoveAt(inputs.Count - 1);
             }
         }
+        finally
+        {
+            sync.Release();
+        }
 
         RaiseStateChanged();
     }
 
     public void ClearKeys()
     {
-        lock (sync)
+        sync.Wait();
+        try
         {
             inputs.Clear();
+        }
+        finally
+        {
+            sync.Release();
         }
 
         RaiseStateChanged();
@@ -98,12 +113,17 @@ public sealed class AutoClickerService : IAsyncDisposable
 
     public void RemoveKey(int index)
     {
-        lock (sync)
+        sync.Wait();
+        try
         {
             if (index >= 0 && index < inputs.Count)
             {
                 inputs.RemoveAt(index);
             }
+        }
+        finally
+        {
+            sync.Release();
         }
 
         RaiseStateChanged();
@@ -111,7 +131,8 @@ public sealed class AutoClickerService : IAsyncDisposable
 
     public void MoveKey(int index, int delta)
     {
-        lock (sync)
+        sync.Wait();
+        try
         {
             int target = index + delta;
 
@@ -119,6 +140,10 @@ public sealed class AutoClickerService : IAsyncDisposable
             {
                 inputs.Swap(index, target);
             }
+        }
+        finally
+        {
+            sync.Release();
         }
 
         RaiseStateChanged();
@@ -128,12 +153,17 @@ public sealed class AutoClickerService : IAsyncDisposable
     {
         InputData[] parsed = InputUtilities.ParseToInputData(text);
 
-        lock (sync)
+        sync.Wait();
+        try
         {
             foreach (InputData input in parsed)
             {
                 inputs.Add(input);
             }
+        }
+        finally
+        {
+            sync.Release();
         }
 
         RaiseStateChanged();
@@ -175,12 +205,17 @@ public sealed class AutoClickerService : IAsyncDisposable
 
     public void SetKeyDelay(int index, int delayMs)
     {
-        lock (sync)
+        sync.Wait();
+        try
         {
             if (index >= 0 && index < inputs.Count)
             {
                 inputs[index].DelayMs = Math.Max(0, delayMs);
             }
+        }
+        finally
+        {
+            sync.Release();
         }
 
         RaiseStateChanged();
@@ -209,9 +244,14 @@ public sealed class AutoClickerService : IAsyncDisposable
         {
             if (!capturingStartKey)
             {
-                lock (sync)
+                sync.Wait();
+                try
                 {
                     inputs.Add(new InputData(vKey));
+                }
+                finally
+                {
+                    sync.Release();
                 }
 
                 RaiseStateChanged();
@@ -235,9 +275,14 @@ public sealed class AutoClickerService : IAsyncDisposable
             {
                 InputData[] snapshot;
 
-                lock (sync)
+                await sync.WaitAsync(token);
+                try
                 {
                     snapshot = [.. inputs];
+                }
+                finally
+                {
+                    sync.Release();
                 }
 
                 int loops = repeatCount > 0 ? repeatCount : int.MaxValue;
@@ -319,5 +364,6 @@ public sealed class AutoClickerService : IAsyncDisposable
         }
 
         inputCts.Dispose();
+        sync.Dispose();
     }
 }
