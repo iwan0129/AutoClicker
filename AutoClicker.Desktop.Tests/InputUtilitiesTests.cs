@@ -111,4 +111,26 @@ public class InputUtilitiesTests
         Assert.AreEqual(0x41, inputs[0].VKey);
         Assert.AreEqual('б', inputs[1].UnicodeChar);
     }
+
+    [TestMethod]
+    public void ParseToInputData_CombiningMark_IsPreserved()
+    {
+        // 'e' + U+0301 (combining acute accent) — the decomposed form of 'é'.
+        InputData[] inputs = InputUtilities.ParseToInputData("e" + (char)0x0301);
+
+        Assert.AreEqual(2, inputs.Length);
+        Assert.AreEqual(0x45, inputs[0].VKey);
+        Assert.AreEqual((char)0x0301, inputs[1].UnicodeChar);
+    }
+
+    [TestMethod]
+    public void ParseToInputData_SurrogatePair_IsPreserved()
+    {
+        // U+1F600 (grinning face) is a UTF-16 surrogate pair: D83D DE00.
+        InputData[] inputs = InputUtilities.ParseToInputData("\U0001F600");
+
+        Assert.AreEqual(2, inputs.Length);
+        Assert.AreEqual((char)0xD83D, inputs[0].UnicodeChar);
+        Assert.AreEqual((char)0xDE00, inputs[1].UnicodeChar);
+    }
 }

@@ -84,6 +84,21 @@ internal static class InputUtilities
 
     private static bool IsSendableChar(char c)
     {
-        return char.IsLetterOrDigit(c) || char.IsSymbol(c) || char.IsPunctuation(c);
+        // Preserve all non-control Unicode input (letters, digits, symbols,
+        // punctuation, combining marks, lone surrogates). Drop only C0/C1
+        // control characters, which have no printable representation. A
+        // control blacklist is used instead of char.GetUnicodeCategory because
+        // that API returns incorrect values in some .NET 10 runtimes.
+        if (c <= 0x1F)
+        {
+            return false; // C0 controls (U+0000-U+001F)
+        }
+
+        if (c >= 0x7F && c <= 0x9F)
+        {
+            return false; // C1 controls (U+007F-U+009F)
+        }
+
+        return true;
     }
 }
