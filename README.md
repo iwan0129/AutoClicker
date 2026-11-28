@@ -1,127 +1,175 @@
-[![commit-activity]][commit-url]
-![repo-size]
-![downloads-shield]
-![followers]
-[![paypal-donate]][paypal-url]
-[![forks-shield]][forks-url]
-[![stars-shield]][stars-url]
-[![issues-shield]][issues-url]
-[![license-shield]][license-url]
+# Auto Clicker GUI
 
-
-<!-- PROJECT LOGO -->
-<br />
 <p align="center">
-  <!--
-  <a href="https://github.com/iwan0129/Auto-Clicker-GUI">
-    <img src="images/logo.png" alt="Logo" width="80" height="80">
-  </a>
-  -->
-  
-  <h3 align="center">Auto Clicker GUI</h3>
-
-  <p align="center">
-    Program That Simulates Input
-    <br />
-    <a href="https://github.com/iwan0129/Auto-Clicker-GUI"><strong>Explore the docs »</strong></a>
-    <br />
-    <br />
-    <a href="https://github.com/iwan0129/Auto-Clicker-GUI">View Demo</a>
-    ·
-    <a href="https://github.com/iwan0129/Auto-Clicker-GUI/issues">Report Bug</a>
-    ·
-    <a href="https://github.com/iwan0129/Auto-Clicker-GUI/issues">Request Feature</a>
-  </p>
+  <img src="AutoClicker.Desktop/Assets/app.png" alt="Auto Clicker GUI logo" width="144">
 </p>
 
+<p align="center">
+  <strong>Keyboard and mouse input automation for Windows</strong><br>
+  Record a sequence of keys, mouse clicks, and typed text, then replay it on a configurable delay.
+</p>
 
-## Table of Contents
+<p align="center">
+  <a href="https://github.com/iwan0129/Auto-Clicker-GUI/actions/workflows/ci.yml">
+    <img src="https://github.com/iwan0129/Auto-Clicker-GUI/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI">
+  </a>
+  &nbsp; Windows 10 1809+ &nbsp; .NET 10
+</p>
 
-* [About the Project](#about-the-project)
-  * [Built With](#built-with)
-* [Getting Started](#getting-started)
-  <!--* [Prerequisites](#prerequisites)-->
-  * [Installation](#installation)
-* [Usage](#usage)
-* [Roadmap](#roadmap)
-* [Contributing](#contributing)
-* [License](#license)
-* [Contact](#contact)
-* [Acknowledgements](#acknowledgements)
+<p align="center">
+  <img src="docs/screenshot.png" alt="Auto Clicker GUI" width="900">
+</p>
 
-## About The Project
+Auto Clicker GUI is a Windows x64 desktop automation tool with a Blazor UI rendered in a WebView2 control. It records keyboard keys, mouse buttons, and typed text into an ordered list, then replays that list repeatedly through the Windows `SendInput` API with a user-configurable delay. Input capture uses `GetAsyncKeyState` polling on a background thread. The app runs with a standard (non-elevated) user token and needs no administrator rights.
 
-![Screenshot]
+---
 
-### Built With
-C# 9.0<br>
-.NET Framework 4.5
+## Contents
 
-## Getting Started
+- [Quick start](#quick-start)
+- [Features](#features)
+- [Architecture](#architecture)
+- [Solution structure](#solution-structure)
+- [Prerequisites and dependencies](#prerequisites-and-dependencies)
+- [Configuration](#configuration)
+- [Build, publish, and tooling](#build-publish-and-tooling)
+- [Typical workflow](#typical-workflow)
+- [Tests and continuous integration](#tests-and-continuous-integration)
+- [Security notes](#security-notes)
+- [Current limitations](#current-limitations)
+- [Codebase guide](#codebase-guide)
 
-### Prerequisites
-* .NET 5
-* .NET Framework 4.5 or Higher
+## Quick start
 
-### Installation
+You need Windows 10 version 1809 or later (x64) and the .NET 10 SDK. The app runs with a standard user token and needs no administrator rights.
 
-Clone the repo
-```sh
-git clone https://github.com/iwan0129/Auto-Clicker-GUI.git
+From the repository root, restore and run the app:
+
+```powershell
+dotnet restore Auto-Clicker-GUI.slnx
+dotnet run --project AutoClicker.Desktop\AutoClicker.Desktop.csproj
 ```
 
-## Usage
+## Features
 
-Start the program.<br>
-Start GTA5 and enter public online lobby.<br>
-After you load the lobby press enter and wait for 10 seconds.<br>
-After the empty session is made you can close the program<br>
+### Input recording
 
-## Roadmap
+- Record keyboard keys and mouse buttons by pressing them while recording is active.
+- Capture left, middle, and right mouse clicks as well as letters, digits, function keys (F1–F12), and common special keys (Enter, Tab, Space, Shift, Ctrl, Alt, Caps Lock, Escape, Backspace, Insert, Delete).
+- Capture punctuation (`;` `,` `-` `.` `+`) as their virtual-key equivalents.
+- Add typed text through the **Add Text** field; each character is converted to the keystrokes that produce it, including `Shift` for uppercase letters and `KEYEVENTF_UNICODE` for non-ASCII characters (Cyrillic, accented letters, etc.).
+- Reorder the recorded sequence with the up and down buttons on each entry.
+- Remove a single selected key or clear the whole list.
 
-See the [open issues](https://github.com/iwan0129/Auto-Clicker-GUI/issues) for a list of proposed features (and known issues).
+### Input replay
 
-## Contributing
+- Replay the recorded sequence repeatedly with a configurable delay between inputs.
+- Choose the delay unit: milliseconds, seconds, minutes, or hours.
+- Set a **repeat count** (0 = infinite) to limit how many times the sequence plays.
+- Add **jitter** (±%) to randomize the delay between inputs for more natural timing.
+- Set a **per-key delay** on any recorded entry to override the global delay for that input.
+- Start and stop replay from the **Start Sending** button or from a configurable global hotkey (default `F2`).
+- Combine modifier keys with the following key (for example `Shift` + a letter) into a single press so the pair is sent atomically.
 
-Contributions are what make the open source community such an amazing place to be learn, inspire, and create. Any contributions you make are **greatly appreciated**.
+### Hotkeys
 
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+- Set the global start/stop hotkey by hovering the **Start Key** field and pressing a key.
+- The hotkey toggles replay on and off without touching the window.
 
-## License
+## Architecture
 
-Distributed under the GPL-3.0 License. See `LICENSE` for more information.
+A Blazor UI rendered in a WebView2 control owns the user interface and talks to an `AutoClickerService` that coordinates the background work. A key-logger thread polls `GetAsyncKeyState` for every virtual key and raises press events; an input-sender task replays the recorded list through `SendInput` with the configured delay.
 
-## Contact
+```text
+Home.razor (Blazor UI in WebView2)
+        │
+        └── AutoClickerService
+                 │
+                 ├── KeyLogger thread ── GetAsyncKeyState(0..255) ── OnKeyPressEvent
+                 │        │
+                 │        ├── Recording: append InputData to the list
+                 │        └── Hotkey capture: set the start key
+                 │
+                 ├── AddText ── InputUtilities.ParseToInputData ── append InputData
+                 │
+                 └── InputSender task ── InputData.Send / SendCombined ── SendInput
+```
 
-uzunow0129@gmail.com
+`InputData` wraps a single virtual key, classifies it as mouse or keyboard, and builds the `INPUT` array that `SendInput` consumes. `SpecialKeys` holds the virtual-key constants, the display-name table, and the character-to-virtual-key lookup. See the [codebase guide](docs/codebase.md) for detailed runtime flows and component responsibilities.
 
-## Acknowledgements
-* [Img Shields](https://shields.io)
-* [Choose an Open Source License](https://choosealicense.com)
-* [GitHub Pages](https://pages.github.com)
+## Solution structure
 
+| Path | Purpose |
+|---|---|
+| `AutoClicker.Desktop` | Blazor/WebView2 app: host window, Blazor UI, key logger, input sender, and input model. |
+| `AutoClicker.Desktop.Tests` | Windows-targeted MSTest coverage for the input model, key table, and text parsing. |
+| `docs/codebase.md` | Architecture, data flows, and contributor workflow. |
+| `Auto-Clicker-GUI.slnx` | Solution containing the app and test projects. |
 
-[contributors-shield]: https://img.shields.io/github/contributors/iwan0129/Auto-Clicker-GUI.svg?style=for-the-badge
-[contributors-url]: https://github.com/iwan0129/Auto-Clicker-GUI/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/iwan0129/Auto-Clicker-GUI.svg?style=for-the-badge
-[forks-url]: https://github.com/iwan0129/Auto-Clicker-GUI/network/members
-[stars-shield]: https://img.shields.io/github/stars/iwan0129/Auto-Clicker-GUI.svg?style=for-the-badge
-[stars-url]: https://github.com/iwan0129/Auto-Clicker-GUI/stargazers
-[issues-shield]: https://img.shields.io/github/issues/iwan0129/Auto-Clicker-GUI.svg?style=for-the-badge
-[issues-url]: https://github.com/iwan0129/Auto-Clicker-GUI/issues
-[license-shield]: https://img.shields.io/github/license/iwan0129/Auto-Clicker-GUI.svg?style=for-the-badge
-[license-url]: https://github.com/iwan0129/Auto-Clicker-GUI/blob/master/LICENSE
-[product-screenshot]: images/screenshot.png
-[repo-size]: https://img.shields.io/github/repo-size/iwan0129/Auto-Clicker-GUI.svg?label=repository%20size&style=for-the-badge
-[commit-activity]: https://img.shields.io/github/commit-activity/m/iwan0129/Auto-Clicker-GUI.svg?style=for-the-badge
-[commit-url]: https://github.com/iwan0129/Auto-Clicker-GUI/commits/master
-[followers]: https://img.shields.io/github/followers/iwan0129?style=for-the-badge
-[paypal-url]: https://paypal.me/iwan0129?locale.x=en_US
-[paypal-donate]: https://img.shields.io/badge/donate-PayPal-104098.svg?style=for-the-badge&logo=PayPal
-[Program.cs]: https://github.com/iwan0129/Auto-Clicker-GUI/blob/master/GTA5%20Empty%20Session%20Maker/Program.cs
-[downloads-shield]: https://img.shields.io/github/downloads/iwan0129/Auto-Clicker-GUI/total.svg?style=for-the-badge
-[Screenshot]: Images/Screenshot.png
+## Prerequisites and dependencies
+
+- Windows 10 version 1809 or later, x64.
+- .NET 10 SDK.
+- The WebView2 runtime (bundled with Windows 11 and most Windows 10 builds; otherwise installable from Microsoft).
+
+The app uses the Blazor WebView2 package for its UI and Windows `user32.dll` P/Invoke for input capture and replay.
+
+## Configuration
+
+Settings and recorded sequences are persisted to `%LOCALAPPDATA%\AutoClicker\settings.json` and restored on startup. Defaults are:
+
+- Input delay: `300` milliseconds.
+- Repeat count: `0` (infinite).
+- Jitter: `0`% (no randomization).
+- Start hotkey: `F2`.
+
+Change the delay, its unit, repeat count, and jitter in the **Settings** card. Change the start hotkey by hovering the **Start key** field and pressing a key. Set a per-key delay on any recorded entry to override the global delay for that input. Values reset to the defaults when the app restarts.
+
+## Build, publish, and tooling
+
+The [Quick start](#quick-start) commands restore and run the app. To build in release mode:
+
+```powershell
+dotnet build AutoClicker.Desktop\AutoClicker.Desktop.csproj --configuration Release
+```
+
+To publish a single-file Windows x64 executable:
+
+```powershell
+dotnet publish AutoClicker.Desktop\AutoClicker.Desktop.csproj --configuration Release
+```
+
+The published output is a self-contained single file for `win-x64`.
+
+## Typical workflow
+
+1. Press **Start Recording**, then press the keys and mouse buttons you want to replay.
+2. Use the **Add Text** field to insert typed text, and reorder or remove entries with the row buttons.
+3. Press **Stop Recording** when the sequence is complete.
+4. Set the input delay and unit in **Settings**, and the start hotkey by hovering the **Start key** field.
+5. Press **Start Sending** (or the hotkey) to begin replay, and press it again to stop.
+
+## Tests and continuous integration
+
+Run the Windows-targeted MSTest suite from the repository root:
+
+```powershell
+dotnet test AutoClicker.Desktop.Tests\AutoClicker.Desktop.Tests.csproj
+```
+
+The GitHub Actions workflow restores and builds the .NET solution, runs the test project, and checks for vulnerable NuGet packages.
+
+## Security notes
+
+- The app runs with a standard user token, and `SendInput` can deliver input to any window the user can access. Use it only where automated input is expected and authorized.
+- While recording, the key logger reads global key state. Avoid recording in contexts where keystrokes are sensitive.
+- The app persists its profile (recorded sequence, delay, repeat count, jitter, and start key) to `%LOCALAPPDATA%\AutoClicker\settings.json`, and stores WebView2 browser data (cache, cookies, and session state) under `%LOCALAPPDATA%\AutoClicker\WebView2`. Both locations are per-user and are not shared or uploaded.
+
+## Current limitations
+
+- Mouse clicks are replayed in place; there is no cursor movement or coordinate targeting.
+- There is no saved-profile or import/export support for input sequences.
+
+## Codebase guide
+
+For detailed architecture, runtime data flows, source map, and contributor workflow, see the [Auto Clicker GUI codebase guide](docs/codebase.md).

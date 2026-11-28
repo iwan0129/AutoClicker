@@ -1,0 +1,264 @@
+@page "/"
+@implements IAsyncDisposable
+@inject AutoClickerService Clicker
+
+<PageTitle>Auto Clicker</PageTitle>
+
+<main class="shell">
+    <div class="topbar">
+        <div class="status-block">
+            <h1>Auto Clicker</h1>
+            <span class="eyebrow">KEYBOARD &amp; MOUSE AUTOMATION</span>
+        </div>
+        <div class="status @(Clicker.Sending ? "live" : (Clicker.Recording ? "recording" : ""))">
+            <span class="status-dot"></span>
+            @(Clicker.Sending ? "Sending" : (Clicker.Recording ? "Recording" : "Idle"))
+        </div>
+    </div>
+
+    <div class="layout">
+        <div class="column">
+            <section class="card">
+                <h2 class="card-title">Settings</h2>
+
+                <span class="field-label">Input delay</span>
+                <div class="delay-row">
+                    <input
+                        type="text"
+                        inputmode="numeric"
+                        @bind="delayText"
+                        @bind:after="ApplyDelay" />
+                    <select @bind="delayUnit" @bind:after="ApplyDelay">
+                        <option value="0">ms</option>
+                        <option value="1">s</option>
+                        <option value="2">min</option>
+                        <option value="3">hr</option>
+                    </select>
+                </div>
+
+                <span class="field-label">Repeat count</span>
+                <div class="delay-row">
+                    <input
+                        type="text"
+                        inputmode="numeric"
+                        @bind="repeatText"
+                        @bind:after="ApplyRepeat" />
+                    <span class="unit-hint">0 = infinite</span>
+                </div>
+
+                <span class="field-label">Jitter ±%</span>
+                <div class="delay-row">
+                    <input
+                        type="text"
+                        inputmode="numeric"
+                        @bind="jitterText"
+                        @bind:after="ApplyJitter" />
+                    <span class="unit-hint">randomize delay</span>
+                </div>
+
+                <span class="field-label">Start key</span>
+                <button
+                    type="button"
+                    class="start-key @(Clicker.CapturingStartKey ? "capturing" : "")"
+                    @onmouseenter="StartKeyMouseEnter"
+                    @onmouseleave="StartKeyMouseLeave">
+                    @Clicker.StartKeyDisplay
+                </button>
+                <p class="field-note">Hover and press a key to change it.</p>
+            </section>
+
+            <section class="card">
+                <h2 class="card-title">Actions</h2>
+                <div class="actions">
+                    <button
+                        type="button"
+                        class="primary @(Clicker.Recording ? "active" : "")"
+                        @onclick="ToggleRecording">
+                        @(Clicker.Recording ? "Stop Recording" : "Start Recording")
+                    </button>
+                    <button type="button" @onclick="ClearKeys" disabled="@(inputs.Length == 0)">
+                        Clear Keys
+                    </button>
+                    <button
+                        type="button"
+                        class="primary @(Clicker.Sending ? "active" : "")"
+                        @onclick="ToggleSending">
+                        @(Clicker.Sending ? "Stop Sending" : "Start Sending")
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <section class="card keys-card">
+            <div class="card-heading">
+                <h2 class="card-title">Recorded keys</h2>
+                <span class="count">@inputs.Length</span>
+            </div>
+
+            @if (inputs.Length == 0)
+            {
+                <div class="empty">
+                    <p>No keys recorded yet.</p>
+                    <span>Start recording, or add text below.</span>
+                </div>
+            }
+            else
+            {
+                <ul class="key-list">
+                    @for (int i = 0; i < inputs.Length; i++)
+                    {
+                        int index = i;
+                        <li class="key-row">
+                            <span class="key-index">@(index + 1)</span>
+                            <span class="key-name">@inputs[index].Name</span>
+                            <input
+                                type="text"
+                                inputmode="numeric"
+                                class="key-delay"
+                                placeholder="ms"
+                                title="Per-key delay (0 = use global delay)"
+                                value="@(inputs[index].DelayMs == 0 ? "" : inputs[index].DelayMs.ToString())"
+                                @onchange="e => ApplyKeyDelay(index, e.Value)" />
+                            <span class="key-actions">
+                                <button type="button" class="icon-btn" title="Move up" disabled="@(index == 0)" @onclick="() => MoveKey(index, -1)">↑</button>
+                                <button type="button" class="icon-btn" title="Move down" disabled="@(index == inputs.Length - 1)" @onclick="() => MoveKey(index, 1)">↓</button>
+                                <button type="button" class="icon-btn danger" title="Remove" @onclick="() => RemoveKey(index)">×</button>
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+
+            <div class="add-text">
+                <input
+                    type="text"
+                    placeholder="Type text to add to the sequence..."
+                    @bind="addText"
+                    @bind:event="oninput"
+                    @onkeydown="OnAddTextKeyDown" />
+                <button type="button" @onclick="AddText" disabled="@(Clicker.Recording || string.IsNullOrWhiteSpace(addText))">
+                    Add
+                </button>
+            </div>
+        </section>
+    </div>
+</main>
+
+@code {
+    private string delayText = "300";
+    private string delayUnit = "0";
+    private string repeatText = "0";
+    private string jitterText = "0";
+    private string addText = "";
+    private InputEntry[] inputs = [];
+
+    protected override void OnInitialized()
+    {
+        Clicker.StateChanged += OnStateChanged;
+
+        // Initialize the settings controls from the loaded clicker values so the
+        // displayed values match the restored profile instead of hard-coded defaults.
+        delayText = Clicker.InputDelay.ToString();
+        delayUnit = "0";
+        repeatText = Clicker.RepeatCount.ToString();
+        jitterText = Clicker.JitterPercent.ToString();
+
+        Refresh();
+    }
+
+    private void OnStateChanged(object? sender, EventArgs e)
+    {
+        _ = InvokeAsync(() =>
+        {
+            Refresh();
+            StateHasChanged();
+        });
+    }
+
+    private void Refresh()
+    {
+        inputs = Clicker.GetInputs();
+    }
+
+    private void ApplyDelay()
+    {
+        if (int.TryParse(delayText, out int value) && int.TryParse(delayUnit, out int unit))
+        {
+            Clicker.SetInputDelay(value, unit);
+        }
+    }
+
+    private void ApplyRepeat()
+    {
+        if (int.TryParse(repeatText, out int value))
+        {
+            Clicker.SetRepeatCount(value);
+        }
+    }
+
+    private void ApplyJitter()
+    {
+        if (int.TryParse(jitterText, out int value))
+        {
+            Clicker.SetJitterPercent(value);
+        }
+    }
+
+    private void ApplyKeyDelay(int index, object? value)
+    {
+        string text = value?.ToString()?.Trim() ?? "";
+
+        // A blank field clears the per-key override (0 = use the global delay).
+        if (string.IsNullOrEmpty(text))
+        {
+            Clicker.SetKeyDelay(index, 0);
+            return;
+        }
+
+        if (int.TryParse(text, out int ms))
+        {
+            Clicker.SetKeyDelay(index, ms);
+        }
+    }
+
+    private void StartKeyMouseEnter() => Clicker.SetCapturingStartKey(true);
+
+    private void StartKeyMouseLeave() => Clicker.SetCapturingStartKey(false);
+
+    private void ToggleRecording() => Clicker.ToggleRecording();
+
+    private void ClearKeys() => Clicker.ClearKeys();
+
+    private void ToggleSending() => Clicker.ToggleSending();
+
+    private void RemoveKey(int index) => Clicker.RemoveKey(index);
+
+    private void MoveKey(int index, int delta) => Clicker.MoveKey(index, delta);
+
+    private void AddText()
+    {
+        // Enforce the recording guard here (not just on the button) so the Enter
+        // key path cannot bypass it and add text while a recording is in progress.
+        if (Clicker.Recording || string.IsNullOrWhiteSpace(addText))
+        {
+            return;
+        }
+
+        Clicker.AddText(addText);
+        addText = "";
+    }
+
+    private void OnAddTextKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            AddText();
+        }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        Clicker.StateChanged -= OnStateChanged;
+        return ValueTask.CompletedTask;
+    }
+}
