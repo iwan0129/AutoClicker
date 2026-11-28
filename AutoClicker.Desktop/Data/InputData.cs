@@ -16,6 +16,11 @@ internal sealed class InputData
 
     public Input[] Inputs { get; }
 
+    /// <summary>
+    /// Per-input delay in milliseconds. A value of 0 means "use the global delay".
+    /// </summary>
+    public int DelayMs { get; set; }
+
     public InputData(int vKey)
     {
         VKey = vKey;

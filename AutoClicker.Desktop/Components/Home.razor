@@ -36,6 +36,26 @@
                     </select>
                 </div>
 
+                <span class="field-label">Repeat count</span>
+                <div class="delay-row">
+                    <input
+                        type="text"
+                        inputmode="numeric"
+                        @bind="repeatText"
+                        @bind:after="ApplyRepeat" />
+                    <span class="unit-hint">0 = infinite</span>
+                </div>
+
+                <span class="field-label">Jitter ±%</span>
+                <div class="delay-row">
+                    <input
+                        type="text"
+                        inputmode="numeric"
+                        @bind="jitterText"
+                        @bind:after="ApplyJitter" />
+                    <span class="unit-hint">randomize delay</span>
+                </div>
+
                 <span class="field-label">Start key</span>
                 <button
                     type="button"
@@ -91,6 +111,14 @@
                         <li class="key-row">
                             <span class="key-index">@(index + 1)</span>
                             <span class="key-name">@inputs[index].Name</span>
+                            <input
+                                type="text"
+                                inputmode="numeric"
+                                class="key-delay"
+                                placeholder="ms"
+                                title="Per-key delay (0 = use global delay)"
+                                value="@(inputs[index].DelayMs == 0 ? "" : inputs[index].DelayMs.ToString())"
+                                @onchange="e => ApplyKeyDelay(index, e.Value)" />
                             <span class="key-actions">
                                 <button type="button" class="icon-btn" title="Move up" disabled="@(index == 0)" @onclick="() => MoveKey(index, -1)">↑</button>
                                 <button type="button" class="icon-btn" title="Move down" disabled="@(index == inputs.Length - 1)" @onclick="() => MoveKey(index, 1)">↓</button>
@@ -118,6 +146,8 @@
 @code {
     private string delayText = "300";
     private string delayUnit = "0";
+    private string repeatText = "0";
+    private string jitterText = "0";
     private string addText = "";
     private InputEntry[] inputs = [];
 
@@ -146,6 +176,30 @@
         if (int.TryParse(delayText, out int value) && int.TryParse(delayUnit, out int unit))
         {
             Clicker.SetInputDelay(value, unit);
+        }
+    }
+
+    private void ApplyRepeat()
+    {
+        if (int.TryParse(repeatText, out int value))
+        {
+            Clicker.SetRepeatCount(value);
+        }
+    }
+
+    private void ApplyJitter()
+    {
+        if (int.TryParse(jitterText, out int value))
+        {
+            Clicker.SetJitterPercent(value);
+        }
+    }
+
+    private void ApplyKeyDelay(int index, object? value)
+    {
+        if (int.TryParse(value?.ToString(), out int ms))
+        {
+            Clicker.SetKeyDelay(index, ms);
         }
     }
 

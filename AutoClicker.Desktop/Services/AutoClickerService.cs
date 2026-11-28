@@ -7,7 +7,7 @@ namespace AutoClicker.Desktop.Services;
 /// <summary>
 /// A public, read-only projection of a recorded input for the UI layer.
 /// </summary>
-public sealed record InputEntry(string Name, bool IsMouse);
+public sealed record InputEntry(string Name, bool IsMouse, int DelayMs);
 
 /// <summary>
 /// Owns the key logger, the recorded input list, and the async input sender.
@@ -25,6 +25,8 @@ public sealed class AutoClickerService : IAsyncDisposable
     private volatile bool sending;
     private volatile bool capturingStartKey;
     private volatile int inputDelay = 300;
+    private volatile int repeatCount;
+    private volatile int jitterPercent;
     private int startKey = SpecialKeys.VK_F2;
 
     public event EventHandler? StateChanged;
@@ -46,6 +48,10 @@ public sealed class AutoClickerService : IAsyncDisposable
 
     public int InputDelay => inputDelay;
 
+    public int RepeatCount => repeatCount;
+
+    public int JitterPercent => jitterPercent;
+
     public int StartKey => startKey;
 
     public bool CapturingStartKey => capturingStartKey;
@@ -60,7 +66,7 @@ public sealed class AutoClickerService : IAsyncDisposable
         lock (sync)
         {
             return inputs
-                .Select(input => new InputEntry(input.Name, input.Type == DataType.Mouse))
+                .Select(input => new InputEntry(input.Name, input.Type == DataType.Mouse, input.DelayMs))
                 .ToArray();
         }
     }
@@ -153,6 +159,33 @@ public sealed class AutoClickerService : IAsyncDisposable
         RaiseStateChanged();
     }
 
+    public void SetRepeatCount(int value)
+    {
+        repeatCount = Math.Max(0, value);
+
+        RaiseStateChanged();
+    }
+
+    public void SetJitterPercent(int value)
+    {
+        jitterPercent = Math.Clamp(value, 0, 100);
+
+        RaiseStateChanged();
+    }
+
+    public void SetKeyDelay(int index, int delayMs)
+    {
+        lock (sync)
+        {
+            if (index >= 0 && index < inputs.Count)
+            {
+                inputs[index].DelayMs = Math.Max(0, delayMs);
+            }
+        }
+
+        RaiseStateChanged();
+    }
+
     public void SetStartKey(int vKey)
     {
         startKey = vKey;
@@ -207,39 +240,62 @@ public sealed class AutoClickerService : IAsyncDisposable
                     snapshot = [.. inputs];
                 }
 
-                int length = snapshot.Length - 1;
+                int loops = repeatCount > 0 ? repeatCount : int.MaxValue;
 
-                for (int offset = 0; offset < snapshot.Length; offset++)
+                for (int loop = 0; loop < loops && sending; loop++)
                 {
-                    InputData input = snapshot[offset];
+                    int length = snapshot.Length - 1;
 
-                    if (!sending)
+                    for (int offset = 0; offset < snapshot.Length && sending; offset++)
                     {
-                        break;
-                    }
+                        InputData input = snapshot[offset];
 
-                    if (input.IsSpecialKey() && offset < length && !snapshot[offset + 1].IsSpecialKey())
-                    {
-                        input.SendCombined(snapshot[++offset]);
-                    }
-                    else
-                    {
-                        input.Send();
-                    }
-
-                    for (int i = 0; i < inputDelay; i++)
-                    {
-                        if (!sending)
+                        if (input.IsSpecialKey() && offset < length && !snapshot[offset + 1].IsSpecialKey())
                         {
-                            break;
+                            input.SendCombined(snapshot[++offset]);
+                        }
+                        else
+                        {
+                            input.Send();
                         }
 
-                        await Task.Delay(1, token);
+                        await DelayAsync(EffectiveDelay(input), token);
                     }
+                }
+
+                if (repeatCount > 0 && sending)
+                {
+                    sending = false;
+                    RaiseStateChanged();
                 }
             }
 
             await Task.Delay(1, token);
+        }
+    }
+
+    private int EffectiveDelay(InputData input)
+    {
+        int baseDelay = input.DelayMs > 0 ? input.DelayMs : inputDelay;
+
+        if (jitterPercent <= 0 || baseDelay <= 0)
+        {
+            return baseDelay;
+        }
+
+        int jitterRange = baseDelay * jitterPercent / 100;
+        return Math.Max(0, baseDelay + Random.Shared.Next(-jitterRange, jitterRange + 1));
+    }
+
+    private async Task DelayAsync(int delayMs, CancellationToken token)
+    {
+        int remaining = delayMs;
+
+        while (remaining > 0 && sending && !token.IsCancellationRequested)
+        {
+            int chunk = Math.Min(remaining, 50);
+            await Task.Delay(chunk, token);
+            remaining -= chunk;
         }
     }
 

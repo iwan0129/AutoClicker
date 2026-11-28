@@ -5,8 +5,7 @@ public delegate void OnKeyPress(object sender, int vKey, KeyState keyState);
 public enum KeyState : short
 {
     None = 0,
-    Pressed = 1,
-    Held = 0x80
+    Pressed = 1
 }
 
 internal sealed class KeyLogger
@@ -14,6 +13,7 @@ internal sealed class KeyLogger
     private const int MaxVirtualKey = 255;
 
     private readonly Func<int, short> keyStateProvider;
+    private readonly bool[] wasDown = new bool[MaxVirtualKey + 1];
 
     private CancellationTokenSource? cts;
 
@@ -70,9 +70,16 @@ internal sealed class KeyLogger
         {
             for (int key = 0; key <= MaxVirtualKey; key++)
             {
-                if (TryDecodeState(keyStateProvider(key), out KeyState keyState))
+                bool down = (keyStateProvider(key) & 0x0001) != 0;
+
+                if (down && !wasDown[key])
                 {
-                    Dispatch(key, keyState);
+                    wasDown[key] = true;
+                    Dispatch(key, KeyState.Pressed);
+                }
+                else if (!down)
+                {
+                    wasDown[key] = false;
                 }
             }
 
@@ -100,29 +107,5 @@ internal sealed class KeyLogger
                 // A subscriber exception must not take down the pump.
             }
         });
-    }
-
-    internal static bool TryDecodeState(short state, out KeyState keyState)
-    {
-        byte lowByte = (byte)(state & 0xFF);
-        byte highByte = (byte)(state >> 8);
-
-        if (lowByte == 1)
-        {
-            keyState = KeyState.Pressed;
-
-            return true;
-        }
-
-        if (highByte == 0x80)
-        {
-            keyState = KeyState.Held;
-
-            return true;
-        }
-
-        keyState = KeyState.None;
-
-        return false;
     }
 }

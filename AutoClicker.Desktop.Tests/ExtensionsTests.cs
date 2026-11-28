@@ -32,18 +32,6 @@ public class ExtensionsTests
 [TestClass]
 public class KeyLoggerTests
 {
-    [DataTestMethod]
-    [DataRow((short)1, true, KeyState.Pressed)]
-    [DataRow(unchecked((short)0x8000), true, KeyState.Held)]
-    [DataRow(unchecked((short)0x8001), true, KeyState.Pressed)]
-    [DataRow((short)0, false, KeyState.None)]
-    [DataRow((short)2, false, KeyState.None)]
-    public void TryDecodeState_ReturnsExpected(short state, bool expectedResult, KeyState expectedKeyState)
-    {
-        Assert.AreEqual(expectedResult, KeyLogger.TryDecodeState(state, out KeyState keyState));
-        Assert.AreEqual(expectedKeyState, keyState);
-    }
-
     [TestMethod]
     public async Task Logger_RaisesEvent_ForPressedKey()
     {
@@ -76,7 +64,22 @@ public class KeyLoggerTests
         using var firstFired = new ManualResetEventSlim(false);
         using var secondFired = new ManualResetEventSlim(false);
 
-        var logger = new KeyLogger(key => key == pressedKey ? (short)1 : (short)0);
+        // Time-based provider: key is down [0, 80ms), up [80, 160ms), down again [160ms, ∞).
+        // Edge detection produces two separate presses.
+        long start = Environment.TickCount64;
+        Func<int, short> provider = key =>
+        {
+            if (key != pressedKey)
+            {
+                return 0;
+            }
+
+            long elapsed = Environment.TickCount64 - start;
+            bool down = elapsed < 80 || elapsed >= 160;
+            return down ? (short)1 : (short)0;
+        };
+
+        var logger = new KeyLogger(provider);
         logger.OnKeyPressEvent += (_, _, _) =>
         {
             if (!firstFired.IsSet)

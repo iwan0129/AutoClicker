@@ -106,9 +106,10 @@ select {
 select:focus { border-color: #9c87ff; }
 select option { background: #1b1b22; color: #f2f2f5; }
 
-.delay-row { display: flex; gap: 8px; }
+.delay-row { display: flex; gap: 8px; align-items: center; }
 .delay-row input { flex: 1; }
 .delay-row select { width: 92px; flex: 0 0 auto; }
+.unit-hint { flex: 0 0 auto; color: #858791; font-size: 11px; }
 
 .start-key {
     width: 100%;
@@ -172,6 +173,19 @@ button.primary.active { border-color: #ff5465; color: #ffdfe2; background: #4a25
 
 .key-index { min-width: 22px; color: #6a6c76; font-size: 11px; text-align: right; }
 .key-name { flex: 1; overflow: hidden; color: #e8e8ee; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+
+.key-delay {
+    width: 74px;
+    min-height: 30px;
+    padding: 4px 8px;
+    border: 1px solid #35363e;
+    border-radius: 6px;
+    color: #f2f2f5;
+    background: #121317;
+    font-size: 12px;
+}
+.key-delay:focus { border-color: #9c87ff; }
+.key-delay::placeholder { color: #6a6c76; }
 
 .key-actions { display: flex; gap: 4px; }
 .icon-btn {
