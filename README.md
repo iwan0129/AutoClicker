@@ -53,7 +53,7 @@ dotnet run --project AutoClicker.Desktop\AutoClicker.Desktop.csproj
 - Record keyboard keys and mouse buttons by pressing them while recording is active.
 - Capture left, middle, and right mouse clicks as well as letters, digits, function keys (F1–F12), and common special keys (Enter, Tab, Space, Shift, Ctrl, Alt, Caps Lock, Escape, Backspace, Insert, Delete).
 - Capture punctuation (`;` `,` `-` `.` `+`) as their virtual-key equivalents.
-- Add typed text through the **Add Text** field; each character is converted to the keystrokes that produce it, including `Shift` for lowercase letters.
+- Add typed text through the **Add Text** field; each character is converted to the keystrokes that produce it, including `Shift` for uppercase letters and `KEYEVENTF_UNICODE` for non-ASCII characters (Cyrillic, accented letters, etc.).
 - Reorder the recorded sequence with the up and down buttons on each entry.
 - Remove a single selected key or clear the whole list.
 
