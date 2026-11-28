@@ -5,7 +5,8 @@ public delegate void OnKeyPress(object sender, int vKey, KeyState keyState);
 public enum KeyState : short
 {
     None = 0,
-    Pressed = 1
+    Pressed = 1,
+    Released = 2
 }
 
 internal sealed class KeyLogger
@@ -77,9 +78,10 @@ internal sealed class KeyLogger
                     wasDown[key] = true;
                     Dispatch(key, KeyState.Pressed);
                 }
-                else if (!down)
+                else if (!down && wasDown[key])
                 {
                     wasDown[key] = false;
+                    Dispatch(key, KeyState.Released);
                 }
             }
 

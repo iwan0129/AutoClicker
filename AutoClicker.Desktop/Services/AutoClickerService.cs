@@ -82,11 +82,6 @@ public sealed class AutoClickerService : IAsyncDisposable
         try
         {
             recording = !recording;
-
-            if (!recording && inputs.Count > 0 && inputs[^1].VKey == SpecialKeys.VK_LMB)
-            {
-                inputs.RemoveAt(inputs.Count - 1);
-            }
         }
         finally
         {
@@ -235,6 +230,26 @@ public sealed class AutoClickerService : IAsyncDisposable
 
     private void OnKeyPress(object sender, int vKey, KeyState keyState)
     {
+        if (SpecialKeys.IsMouseButton(vKey))
+        {
+            // Record mouse clicks on release so the click used to stop
+            // recording is not briefly added and then removed (flicker).
+            // The short delay lets the stop-recording button click (which
+            // fires on this same release) win the race deterministically.
+            if (keyState == KeyState.Released && recording)
+            {
+                _ = Task.Delay(50).ContinueWith(_ =>
+                {
+                    if (recording)
+                    {
+                        AddRecordedInput(vKey);
+                    }
+                });
+            }
+
+            return;
+        }
+
         if (keyState != KeyState.Pressed)
         {
             return;
@@ -244,19 +259,9 @@ public sealed class AutoClickerService : IAsyncDisposable
         {
             if (!capturingStartKey)
             {
-                sync.Wait();
-                try
-                {
-                    inputs.Add(new InputData(vKey));
-                }
-                finally
-                {
-                    sync.Release();
-                }
-
-                RaiseStateChanged();
+                AddRecordedInput(vKey);
             }
-            else if (!SpecialKeys.IsMouseButton(vKey))
+            else
             {
                 SetStartKey(vKey);
             }
@@ -265,6 +270,21 @@ public sealed class AutoClickerService : IAsyncDisposable
         {
             ToggleSending();
         }
+    }
+
+    private void AddRecordedInput(int vKey)
+    {
+        sync.Wait();
+        try
+        {
+            inputs.Add(new InputData(vKey));
+        }
+        finally
+        {
+            sync.Release();
+        }
+
+        RaiseStateChanged();
     }
 
     private async Task InputSenderAsync(CancellationToken token)
