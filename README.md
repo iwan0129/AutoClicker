@@ -12,6 +12,10 @@
   &nbsp; Windows 10 1809+ &nbsp; .NET 10
 </p>
 
+<p align="center">
+  <img src="docs/screenshot.png" alt="Auto Clicker GUI" width="900">
+</p>
+
 Auto Clicker GUI is a Windows x64 desktop automation tool with a Blazor UI rendered in a WebView2 control. It records keyboard keys, mouse buttons, and typed text into an ordered list, then replays that list repeatedly through the Windows `SendInput` API with a user-configurable delay. Input capture uses `GetAsyncKeyState` polling on a background thread. The app runs with a standard (non-elevated) user token and needs no administrator rights.
 
 ---
@@ -57,6 +61,9 @@ dotnet run --project AutoClicker.Desktop\AutoClicker.Desktop.csproj
 
 - Replay the recorded sequence repeatedly with a configurable delay between inputs.
 - Choose the delay unit: milliseconds, seconds, minutes, or hours.
+- Set a **repeat count** (0 = infinite) to limit how many times the sequence plays.
+- Add **jitter** (±%) to randomize the delay between inputs for more natural timing.
+- Set a **per-key delay** on any recorded entry to override the global delay for that input.
 - Start and stop replay from the **Start Sending** button or from a configurable global hotkey (default `F2`).
 - Combine modifier keys with the following key (for example `Shift` + a letter) into a single press so the pair is sent atomically.
 
@@ -108,9 +115,11 @@ The app uses the Blazor WebView2 package for its UI and Windows `user32.dll` P/I
 The app keeps its settings in memory for the current run and does not persist them to disk. Defaults are:
 
 - Input delay: `300` milliseconds.
+- Repeat count: `0` (infinite).
+- Jitter: `0`% (no randomization).
 - Start hotkey: `F2`.
 
-Change the delay and its unit in the **Settings** card, and change the start hotkey by hovering the **Start key** field and pressing a key. Values reset to the defaults when the app restarts.
+Change the delay, its unit, repeat count, and jitter in the **Settings** card. Change the start hotkey by hovering the **Start key** field and pressing a key. Set a per-key delay on any recorded entry to override the global delay for that input. Values reset to the defaults when the app restarts.
 
 ## Build, publish, and tooling
 
@@ -155,7 +164,6 @@ The GitHub Actions workflow restores and builds the .NET solution, runs the test
 ## Current limitations
 
 - Settings and recorded sequences are not persisted across runs.
-- A single global delay applies to every input; there is no per-key timing.
 - Mouse clicks are replayed in place; there is no cursor movement or coordinate targeting.
 - There is no saved-profile or import/export support for input sequences.
 

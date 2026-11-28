@@ -107,8 +107,8 @@ When the app exits, `App.OnExit` disposes the service, which stops the key logge
 
 - Newlines become an Enter key; carriage returns are skipped.
 - Spaces become a Space key.
-- Uppercase letters become a `Shift` key followed by the letter; lowercase letters are sent as-is.
-- Uppercase letters and digits become their own key.
+- Uppercase letters become a `Shift` key followed by the letter.
+- Lowercase letters and digits become their uppercase virtual-key equivalent (Windows VKey codes for letters are always uppercase, 0x41–0x5A; lowercase ASCII codes 0x61–0x7A collide with F-key codes 0x70–0x7B).
 - Punctuation is resolved through `SpecialKeys.TryGetVKeyForChar`; characters with no mapping are skipped.
 
 ## Build and development workflow
@@ -151,6 +151,5 @@ dotnet publish AutoClicker.Desktop\AutoClicker.Desktop.csproj --configuration Re
 ## Current product limitations
 
 - Settings and recorded sequences are not persisted across runs.
-- A single global delay applies to every input; there is no per-key timing.
 - Mouse clicks are replayed in place; there is no cursor movement or coordinate targeting.
 - There is no saved-profile or import/export support for input sequences.
