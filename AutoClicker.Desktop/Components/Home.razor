@@ -1,0 +1,190 @@
+@page "/"
+@implements IAsyncDisposable
+@inject AutoClickerService Clicker
+
+<PageTitle>Auto Clicker</PageTitle>
+
+<main class="shell">
+    <div class="topbar">
+        <div class="status-block">
+            <h1>Auto Clicker</h1>
+            <span class="eyebrow">KEYBOARD &amp; MOUSE AUTOMATION</span>
+        </div>
+        <div class="status @(Clicker.Sending ? "live" : (Clicker.Recording ? "recording" : ""))">
+            <span class="status-dot"></span>
+            @(Clicker.Sending ? "Sending" : (Clicker.Recording ? "Recording" : "Idle"))
+        </div>
+    </div>
+
+    <div class="layout">
+        <div class="column">
+            <section class="card">
+                <h2 class="card-title">Settings</h2>
+
+                <span class="field-label">Input delay</span>
+                <div class="delay-row">
+                    <input
+                        type="text"
+                        inputmode="numeric"
+                        @bind="delayText"
+                        @bind:after="ApplyDelay" />
+                    <select @bind="delayUnit" @bind:after="ApplyDelay">
+                        <option value="0">ms</option>
+                        <option value="1">s</option>
+                        <option value="2">min</option>
+                        <option value="3">hr</option>
+                    </select>
+                </div>
+
+                <span class="field-label">Start key</span>
+                <button
+                    type="button"
+                    class="start-key @(Clicker.CapturingStartKey ? "capturing" : "")"
+                    @onmouseenter="StartKeyMouseEnter"
+                    @onmouseleave="StartKeyMouseLeave">
+                    @Clicker.StartKeyDisplay
+                </button>
+                <p class="field-note">Hover and press a key to change it.</p>
+            </section>
+
+            <section class="card">
+                <h2 class="card-title">Actions</h2>
+                <div class="actions">
+                    <button
+                        type="button"
+                        class="primary @(Clicker.Recording ? "active" : "")"
+                        @onclick="ToggleRecording">
+                        @(Clicker.Recording ? "Stop Recording" : "Start Recording")
+                    </button>
+                    <button type="button" @onclick="ClearKeys" disabled="@(inputs.Length == 0)">
+                        Clear Keys
+                    </button>
+                    <button
+                        type="button"
+                        class="primary @(Clicker.Sending ? "active" : "")"
+                        @onclick="ToggleSending">
+                        @(Clicker.Sending ? "Stop Sending" : "Start Sending")
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <section class="card keys-card">
+            <div class="card-heading">
+                <h2 class="card-title">Recorded keys</h2>
+                <span class="count">@inputs.Length</span>
+            </div>
+
+            @if (inputs.Length == 0)
+            {
+                <div class="empty">
+                    <p>No keys recorded yet.</p>
+                    <span>Start recording, or add text below.</span>
+                </div>
+            }
+            else
+            {
+                <ul class="key-list">
+                    @for (int i = 0; i < inputs.Length; i++)
+                    {
+                        int index = i;
+                        <li class="key-row">
+                            <span class="key-index">@(index + 1)</span>
+                            <span class="key-name">@inputs[index].Name</span>
+                            <span class="key-actions">
+                                <button type="button" class="icon-btn" title="Move up" disabled="@(index == 0)" @onclick="() => MoveKey(index, -1)">↑</button>
+                                <button type="button" class="icon-btn" title="Move down" disabled="@(index == inputs.Length - 1)" @onclick="() => MoveKey(index, 1)">↓</button>
+                                <button type="button" class="icon-btn danger" title="Remove" @onclick="() => RemoveKey(index)">×</button>
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+
+            <div class="add-text">
+                <input
+                    type="text"
+                    placeholder="Type text to add to the sequence..."
+                    @bind="addText"
+                    @onkeydown="OnAddTextKeyDown" />
+                <button type="button" @onclick="AddText" disabled="@(Clicker.Recording || string.IsNullOrWhiteSpace(addText))">
+                    Add
+                </button>
+            </div>
+        </section>
+    </div>
+</main>
+
+@code {
+    private string delayText = "300";
+    private string delayUnit = "0";
+    private string addText = "";
+    private InputEntry[] inputs = [];
+
+    protected override void OnInitialized()
+    {
+        Clicker.StateChanged += OnStateChanged;
+        Refresh();
+    }
+
+    private void OnStateChanged(object? sender, EventArgs e)
+    {
+        _ = InvokeAsync(() =>
+        {
+            Refresh();
+            StateHasChanged();
+        });
+    }
+
+    private void Refresh()
+    {
+        inputs = Clicker.GetInputs();
+    }
+
+    private void ApplyDelay()
+    {
+        if (int.TryParse(delayText, out int value) && int.TryParse(delayUnit, out int unit))
+        {
+            Clicker.SetInputDelay(value, unit);
+        }
+    }
+
+    private void StartKeyMouseEnter() => Clicker.SetCapturingStartKey(true);
+
+    private void StartKeyMouseLeave() => Clicker.SetCapturingStartKey(false);
+
+    private void ToggleRecording() => Clicker.ToggleRecording();
+
+    private void ClearKeys() => Clicker.ClearKeys();
+
+    private void ToggleSending() => Clicker.ToggleSending();
+
+    private void RemoveKey(int index) => Clicker.RemoveKey(index);
+
+    private void MoveKey(int index, int delta) => Clicker.MoveKey(index, delta);
+
+    private void AddText()
+    {
+        if (string.IsNullOrWhiteSpace(addText))
+        {
+            return;
+        }
+
+        Clicker.AddText(addText);
+        addText = "";
+    }
+
+    private void OnAddTextKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            AddText();
+        }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        Clicker.StateChanged -= OnStateChanged;
+        return ValueTask.CompletedTask;
+    }
+}

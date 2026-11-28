@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:forms="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
     xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
     x:Name="MainWin"
     Title="Auto Clicker"
@@ -16,7 +17,6 @@
     WindowStyle="None"
     ResizeMode="CanResize"
     StateChanged="OnWindowStateChanged"
-    Closing="MainWin_Closing"
     SnapsToDevicePixels="True"
     mc:Ignorable="d">
 
@@ -63,44 +63,11 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
-        <Style x:Key="SettingsTextBoxStyle" TargetType="{x:Type TextBox}">
-            <Setter Property="Background" Value="#1E1F24" />
-            <Setter Property="Foreground" Value="#F3F4F6" />
-            <Setter Property="BorderBrush" Value="#2A2B32" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Height" Value="30" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Padding" Value="8,0" />
-            <Setter Property="CaretBrush" Value="#F3F4F6" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type TextBox}">
-                        <Border
-                            x:Name="border"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="5">
-                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="BorderBrush" Value="#3A3B45" />
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                <Setter TargetName="border" Property="BorderBrush" Value="#427df4" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </Window.Resources>
 
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="38" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -143,121 +110,7 @@
             </Grid>
         </Border>
 
-        <!-- Settings bar -->
-        <Border Grid.Row="1" Background="#16171B" BorderBrush="#282930" BorderThickness="0,0,0,1" Padding="16,11">
-            <StackPanel Orientation="Horizontal">
-                <TextBlock Text="Input Delay" VerticalAlignment="Center" FontSize="13" Foreground="#858791" />
-                <TextBox
-                    x:Name="InputDelayBox"
-                    Width="88"
-                    Margin="10,0,0,0"
-                    HorizontalContentAlignment="Center"
-                    Style="{StaticResource SettingsTextBoxStyle}"
-                    Text="300"
-                    LostFocus="InputDelayBox_LostFocus"
-                    PreviewKeyDown="InputDelayBox_PreviewKeyDown"
-                    TextChanged="InputDelayBox_TextChanged" />
-                <ComboBox
-                    x:Name="DelayTypeBox"
-                    Width="72"
-                    Margin="8,0,0,0"
-                    VerticalContentAlignment="Center"
-                    Background="#1E1F24"
-                    Foreground="#F3F4F6"
-                    BorderBrush="#2A2B32"
-                    SelectedIndex="0"
-                    SelectionChanged="DelayTypeBox_SelectionChanged">
-                    <ComboBoxItem Content="ms" />
-                    <ComboBoxItem Content="s" />
-                    <ComboBoxItem Content="min" />
-                    <ComboBoxItem Content="hr" />
-                </ComboBox>
-                <Border Width="1" Background="#282930" Margin="22,2" />
-                <TextBlock Text="Start Key" VerticalAlignment="Center" FontSize="13" Foreground="#858791" />
-                <TextBox
-                    x:Name="StartKeyBox"
-                    Width="88"
-                    Margin="10,0,0,0"
-                    HorizontalContentAlignment="Center"
-                    IsReadOnly="True"
-                    Style="{StaticResource SettingsTextBoxStyle}"
-                    MouseEnter="StartKeyBox_MouseEnter"
-                    MouseLeave="StartKeyBox_MouseLeave" />
-                <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="#5A5C66" Text="hover to capture" />
-            </StackPanel>
-        </Border>
-
-        <!-- Main content -->
-        <Grid Grid.Row="2" Margin="16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <Border Grid.Column="0" Background="#16171B" BorderBrush="#282930" BorderThickness="1" CornerRadius="6">
-                <DataGrid
-                    x:Name="RecordedKeysBox"
-                    AutoGenerateColumns="False"
-                    CanUserAddRows="False"
-                    CanUserDeleteRows="False"
-                    CanUserReorderColumns="False"
-                    EnableColumnVirtualization="True"
-                    EnableRowVirtualization="True"
-                    FontSize="16"
-                    HeadersVisibility="None"
-                    HorizontalScrollBarVisibility="Auto"
-                    SelectionMode="Extended"
-                    Style="{StaticResource DataGridStyle}"
-                    VirtualizingPanel.IsVirtualizing="True"
-                    VirtualizingPanel.ScrollUnit="Pixel"
-                    VirtualizingPanel.VirtualizationMode="Recycling"
-                    PreviewMouseUp="RecordedKeysBox_PreviewMouseUp">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Width="*" MinWidth="260" Binding="{Binding Name, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}">
-                            <DataGridTextColumn.ElementStyle>
-                                <Style TargetType="{x:Type TextBlock}">
-                                    <Setter Property="HorizontalAlignment" Value="Center" />
-                                </Style>
-                            </DataGridTextColumn.ElementStyle>
-                        </DataGridTextColumn>
-                    </DataGrid.Columns>
-                    <DataGrid.ContextMenu>
-                        <ContextMenu x:Name="RecordedKeysMenu" Opened="RecordedKeysMenu_Opened">
-                            <MenuItem x:Name="AddTextButton" Click="AddTextButton_Click" Header="Add Text" />
-                            <MenuItem x:Name="RemoveKeyButton" Click="RemoveKeyButton_Click" Header="Remove Key" />
-                        </ContextMenu>
-                    </DataGrid.ContextMenu>
-                </DataGrid>
-            </Border>
-
-            <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top">
-                <Button
-                    x:Name="StartRecordButton"
-                    Width="200"
-                    Height="48"
-                    Click="StartRecordButton_Click"
-                    Content="Start Recording"
-                    FontSize="16"
-                    PreviewKeyDown="StartRecordButton_PreviewKeyDown" />
-                <Button
-                    x:Name="ClearKeysButton"
-                    Width="200"
-                    Height="48"
-                    Margin="0,12,0,0"
-                    Click="ClearKeysButton_Click"
-                    Content="Clear Keys"
-                    FontSize="16"
-                    PreviewKeyDown="ClearKeysButton_PreviewKeyDown" />
-                <Button
-                    x:Name="StartSendingButton"
-                    Width="200"
-                    Height="48"
-                    Margin="0,12,0,0"
-                    Click="StartSendingButton_Click"
-                    Content="Start Sending"
-                    FontSize="16"
-                    PreviewKeyDown="StartSendingButton_PreviewKeyDown" />
-            </StackPanel>
-        </Grid>
+        <!-- Blazor WebView2 host -->
+        <forms:WindowsFormsHost x:Name="webViewHost" Grid.Row="1" Margin="0,1,0,0" />
     </Grid>
 </Window>

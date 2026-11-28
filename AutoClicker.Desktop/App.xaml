@@ -5,22 +5,4 @@
     xmlns:local="clr-namespace:AutoClicker.Desktop"
     StartupUri="MainWindow.xaml">
 
-    <Application.Resources>
-
-        <ResourceDictionary>
-
-            <ResourceDictionary.MergedDictionaries>
-
-                <ResourceDictionary Source="Styles/DataGrid.xaml" />
-
-                <ResourceDictionary Source="Styles/ScrollBar.xaml" />
-
-                <ResourceDictionary Source="Styles/Button.xaml" />
-
-            </ResourceDictionary.MergedDictionaries>
-
-        </ResourceDictionary>
-
-    </Application.Resources>
-
 </Application>

@@ -20,7 +20,7 @@ internal static class Extensions
         return '\0';
     }
 
-    public static T GetLastSelectedItem<T>(this DataGrid dataGrid)
+    public static T GetLastSelectedItem<T>(this System.Windows.Controls.DataGrid dataGrid)
     {
         int length = dataGrid.SelectedItems.Count;
 
