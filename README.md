@@ -139,7 +139,7 @@ To publish a single-file Windows x64 executable:
 dotnet publish AutoClicker.Desktop\AutoClicker.Desktop.csproj --configuration Release
 ```
 
-The published output is a self-contained single file for `win-x64`.
+The published output is a self-contained `win-x64` executable. The app serves its static web assets from the `wwwroot` folder next to the executable, so when distributing a build keep the published `wwwroot` folder together with the `.exe`.
 
 ## Typical workflow
 

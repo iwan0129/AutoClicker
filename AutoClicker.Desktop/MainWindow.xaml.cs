@@ -10,6 +10,7 @@ using AutoClicker.Desktop.Components;
 using AutoClicker.Desktop.Services;
 using Microsoft.AspNetCore.Components.WebView.WindowsForms;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.FileProviders;
 using Forms = System.Windows.Forms;
 
 namespace AutoClicker.Desktop;
@@ -44,7 +45,7 @@ public partial class MainWindow : Window
 
         IServiceProvider services = ((App)System.Windows.Application.Current).Services;
 
-        BlazorWebView blazorWebView = new()
+        AutoClickerBlazorWebView blazorWebView = new()
         {
             HostPage = "wwwroot\\index.html",
             Services = services
@@ -89,6 +90,23 @@ public partial class MainWindow : Window
             Visible = true,
         };
         trayIcon.DoubleClick += OnTrayIconDoubleClick;
+    }
+
+    /// <summary>
+    /// Serves static web assets from the executable's own directory so the published
+    /// single-file app finds wwwroot next to the exe instead of the single-file
+    /// extraction directory.
+    /// </summary>
+    private sealed class AutoClickerBlazorWebView : BlazorWebView
+    {
+        public override IFileProvider CreateFileProvider(string contentRootDir)
+        {
+            string? applicationDirectory = Path.GetDirectoryName(Environment.ProcessPath);
+            string contentRoot = applicationDirectory is null
+                ? contentRootDir
+                : Path.Combine(applicationDirectory, "wwwroot");
+            return base.CreateFileProvider(contentRoot);
+        }
     }
 
     protected override void OnSourceInitialized(EventArgs e)
